@@ -270,22 +270,6 @@ function latestReview(contribution, decision) {
   );
 }
 
-export function canReview(
-  contribution,
-  currentUserId,
-  { isOwner = false, canManageMembers = false } = {},
-) {
-  if (!contribution) return false;
-  const isOwnerOrManager = Boolean(isOwner || canManageMembers);
-  if (!isOwnerOrManager) return false;
-  if (!currentUserId) return false;
-  const authorUserId =
-    contribution.member?.user?.id ??
-    contribution.member?.userId ??
-    contribution.memberId;
-  return String(authorUserId) !== String(currentUserId);
-}
-
 export async function getContribution(projectId, input, { variant = null } = {}) {
   if (variant === "loadfail") throw new Error("Request failed");
 
@@ -433,29 +417,4 @@ export async function reviewContribution(
     }
     throw error;
   }
-}
-
-// A teammate confirms the member's contribution wording (not impact).
-export async function confirmContribution(
-  projectId,
-  contributionId,
-  options = {},
-) {
-  const contribution = await reviewContribution(
-    projectId,
-    contributionId,
-    { decision: "CONFIRMED" },
-    options,
-  );
-  const review = latestReview(contribution, "CONFIRMED");
-
-  return {
-    status: contribution.status,
-    confirmedAt: contribution.confirmedAt,
-    confirmedBy: review?.reviewer?.name || "A teammate",
-    confirmedById: review?.reviewer?.id ?? null,
-    confirmedOn: toDateOnly(contribution.confirmedAt),
-    reviews: contribution.reviews,
-    contribution,
-  };
 }
