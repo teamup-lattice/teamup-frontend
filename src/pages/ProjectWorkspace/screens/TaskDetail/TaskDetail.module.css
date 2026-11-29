@@ -4,6 +4,14 @@
   gap: 20px;
 }
 
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .pageTitle {
   margin: 0;
   font-size: var(--font-size-heading);
@@ -224,6 +232,24 @@
   flex: 1;
 }
 
+.editTaskForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.editTaskGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.editTaskActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .comment p {
   margin: 0;
   color: var(--color-navy);
@@ -246,6 +272,18 @@
   }
 
   .uploadActions > button {
+    width: 100%;
+  }
+
+  .editTaskGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .editTaskActions {
+    flex-direction: column-reverse;
+  }
+
+  .editTaskActions > button {
     width: 100%;
   }
 }
