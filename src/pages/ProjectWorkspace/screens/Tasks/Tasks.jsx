@@ -213,7 +213,11 @@ function Tasks() {
         <h2 className={styles.pageTitle}>Tasks</h2>
         <EmptyState
           title="No tasks yet."
-          text="No tasks yet. Owners and managers can create one; members can post an update."
+          text={
+            canManageMembers
+              ? "No tasks yet. Owners and managers can create a task."
+              : "No tasks yet. Tasks will show up here once the project owner adds them."
+          }
         >
           {canManageMembers && <Button onClick={() => navigate(createTaskRoute)}>Create task</Button>}
         </EmptyState>
@@ -404,7 +408,12 @@ function Tasks() {
       </div>
 
       <p className={styles.footerNote}>
-        Overdue: {taskOverdue.length > 0 ? `${taskOverdue[0].title} only.` : "None."}
+        Overdue:{" "}
+        {taskOverdue.length === 0
+          ? "None."
+          : taskOverdue.length === 1
+            ? `${taskOverdue[0].title} only.`
+            : `${taskOverdue.length} tasks`}
       </p>
     </section>
   );
