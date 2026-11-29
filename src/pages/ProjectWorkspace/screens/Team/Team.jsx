@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
@@ -10,6 +10,143 @@ import { getErrorMessage } from "../../../../services/errorMessage";
 import { leaveWorkspaceProject } from "../../../../services/workspaceMembersService";
 import { useWorkspace } from "../../useWorkspace";
 import styles from "./Team.module.css";
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function MemberSummaryModal({ member, onClose }) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    closeButtonRef.current?.focus();
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      const previous = previousFocusRef.current;
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      }
+    };
+  }, []);
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+
+    if (event.key !== "Tab") return;
+
+    const items = Array.from(
+      dialogRef.current?.querySelectorAll(FOCUSABLE) ?? [],
+    );
+    if (items.length === 0) return;
+
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const handleOverlayClick = (event) => {
+    if (event.target === event.currentTarget) onClose();
+  };
+
+  const isOwner = member.accessLevel === "OWNER";
+  const roleLabel = member.role || (isOwner ? "Project owner" : "");
+  const accessLabel = member.accessLevel
+    ? member.accessLevel.charAt(0) + member.accessLevel.slice(1).toLowerCase()
+    : "Not provided";
+  const initial = (member.name || "?").charAt(0).toUpperCase();
+
+  return (
+    <div className={styles.modalOverlay} onClick={handleOverlayClick}>
+      <div
+        className={styles.modalDialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="member-summary-title"
+        ref={dialogRef}
+        onKeyDown={handleKeyDown}
+      >
+        <div className={styles.modalHeader}>
+          <div className={styles.modalIdentity}>
+            <div className={styles.modalAvatar} aria-hidden="true">
+              {initial}
+            </div>
+            <h3 className={styles.modalTitle} id="member-summary-title">
+              {member.name || "Member"}
+            </h3>
+            {roleLabel && <p className={styles.modalRole}>{roleLabel}</p>}
+          </div>
+          <button
+            type="button"
+            className={styles.modalClose}
+            onClick={onClose}
+            ref={closeButtonRef}
+            aria-label="Close member summary"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className={styles.modalBody}>
+          <span
+            className={`${styles.accessBadge} ${
+              isOwner ? styles.accessOwner : styles.accessMember
+            }`}
+          >
+            {accessLabel}
+          </span>
+
+          <dl className={styles.stats}>
+            <div className={styles.statCard}>
+              <dt className={styles.statLabel}>Joined</dt>
+              <dd className={styles.statValue}>
+                {member.acceptedDate || "Date not provided"}
+              </dd>
+            </div>
+            <div className={styles.statCard}>
+              <dt className={styles.statLabel}>Open tasks</dt>
+              <dd className={styles.statValue}>
+                {member.openTaskCount != null
+                  ? member.openTaskCount
+                  : "Not provided"}
+              </dd>
+            </div>
+            {member.hoursPerWeek != null && (
+              <div className={styles.statCard}>
+                <dt className={styles.statLabel}>Hours per week</dt>
+                <dd className={styles.statValue}>
+                  {member.hoursPerWeek} h / week
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <div className={styles.modalActions}>
+          <Button type="button" fullWidth onClick={onClose}>
+            Close
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Team() {
   const {
@@ -29,7 +166,7 @@ function Team() {
 
   const [editingMember, setEditingMember] = useState(null);
   const [draftRole, setDraftRole] = useState("");
-  const [draftResponsibilities, setDraftResponsibilities] = useState("");
+  const [summaryMember, setSummaryMember] = useState(null);
 
   const [isConfirmingLeave, setIsConfirmingLeave] = useState(false);
   const [leaveReason, setLeaveReason] = useState("");
@@ -60,13 +197,11 @@ function Team() {
   const resetEdit = () => {
     setEditingMember(null);
     setDraftRole("");
-    setDraftResponsibilities("");
   };
 
   const openEdit = (member) => {
     setEditingMember(String(member.id));
     setDraftRole(member.role);
-    setDraftResponsibilities("");
   };
 
   const confirmRoleSave = () => {
@@ -136,15 +271,6 @@ function Team() {
                 value={draftRole}
                 onChange={(event) => setDraftRole(event.target.value)}
               />
-              <Input
-                label="Responsibilities"
-                required
-                value={draftResponsibilities}
-                onChange={(event) => setDraftResponsibilities(event.target.value)}
-              />
-              <p className={styles.metaLine}>
-                Unsaved local role changes for {member.name}.
-              </p>
               <Button type="button" fullWidth onClick={confirmRoleSave}>Confirm role changes</Button>
               <Button type="button" variant="secondary" fullWidth onClick={resetEdit}>Cancel</Button>
             </div>
@@ -165,16 +291,20 @@ function Team() {
             <p className={styles.memberResponsibilities}>
               Access level: {member.accessLevel || "Not provided"}
             </p>
-            <p className={styles.metaLine} id={`commitment-${member.id}`}>
+            <p className={styles.metaLine}>
               Joined {member.acceptedDate || "Date not provided"}
               {member.hoursPerWeek != null &&
                 ` · ${member.hoursPerWeek} h / week`}
               {member.openTaskCount != null &&
                 ` · ${member.openTaskCount} open tasks`}
             </p>
-            <a className={styles.linkButton} href={`#commitment-${member.id}`}>
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={() => setSummaryMember(member)}
+            >
               View member summary
-            </a>
+            </button>
 
             {isOwner && (
               <>
@@ -183,6 +313,7 @@ function Team() {
                   variant="secondary"
                   fullWidth
                   disabled
+                  title="Role editing is coming soon"
                   onClick={() => openEdit(member)}
                 >
                   Edit role
@@ -274,6 +405,13 @@ function Team() {
           </div>
         );
       })}
+
+      {summaryMember && (
+        <MemberSummaryModal
+          member={summaryMember}
+          onClose={() => setSummaryMember(null)}
+        />
+      )}
     </section>
   );
 }
