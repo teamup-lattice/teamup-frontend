@@ -1,49 +1,53 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Routes, Route } from "react-router-dom";
 import Signup from "./pages/Signup/Signup";
 import Login from "./pages/Login/Login";
-import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword/ResetPassword";
-import Welcome from "./pages/Welcome/Welcome";
-import Profile from "./pages/Profile/Profile";
-import RequiredProfile from "./pages/RequiredProfile/RequiredProfile";
-import MyProjects from "./pages/MyProjects/MyProjects";
-import ProjectDetails from "./pages/ProjectDetails/ProjectDetails";
-import CreateProject from "./pages/CreateProject/CreateProject";
-import Dashboard from "./pages/Dashboard/Dashboard";
 import AppLayout from "./layouts/AppLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Landing from "./pages/Landing/Landing";
-import DiscoverProjects from "./pages/DiscoverProjects/DiscoverProjects";
-import FindCollaborators from "./pages/FindCollaborators/FindCollaborators";
-import RequestRole from "./pages/RequestRole/RequestRole";
-import RoleRequest from "./pages/RoleRequest/RoleRequest";
-import JoinRequests from "./pages/JoinRequests/JoinRequests";
-import InvitationDetails from "./pages/InvitationDetails/InvitationDetails";
-import ReviewCommitment from "./pages/ReviewCommitment/ReviewCommitment";
-import ProjectWorkspace from "./pages/ProjectWorkspace/ProjectWorkspace";
-import WorkspaceOverview from "./pages/ProjectWorkspace/screens/WorkspaceOverview/WorkspaceOverview";
-import TeamHealth from "./pages/ProjectWorkspace/screens/TeamHealth/TeamHealth";
-import Tasks from "./pages/ProjectWorkspace/screens/Tasks/Tasks";
-import CreateTask from "./pages/ProjectWorkspace/screens/CreateTask/CreateTask";
-import TaskDetail from "./pages/ProjectWorkspace/screens/TaskDetail/TaskDetail";
-import ReassignTask from "./pages/ProjectWorkspace/screens/ReassignTask/ReassignTask";
-import Team from "./pages/ProjectWorkspace/screens/Team/Team";
-import ReleaseRole from "./pages/ProjectWorkspace/screens/ReleaseRole/ReleaseRole";
-import Reminders from "./pages/ProjectWorkspace/screens/Reminders/Reminders";
-import ProjectUpdates from "./pages/ProjectWorkspace/screens/ProjectUpdates/ProjectUpdates";
-import Milestones from "./pages/ProjectWorkspace/screens/Milestones/Milestones";
-import Settings from "./pages/Settings/Settings";
-import SharingPrivacy from "./pages/SharingPrivacy/SharingPrivacy";
-import AccountDeletion from "./pages/Settings/AccountDeletion";
-import Notifications from "./pages/Notifications/Notifications";
-import ProjectCompletion from "./pages/ProjectWorkspace/screens/ProjectCompletion/ProjectCompletion";
-import ContributionSummary from "./pages/ProjectWorkspace/screens/ContributionSummary/ContributionSummary";
-import TeammateConfirmation from "./pages/ProjectWorkspace/screens/TeammateConfirmation/TeammateConfirmation";
-import PrivateProjectPage from "./pages/ProjectWorkspace/screens/PrivateProjectPage/PrivateProjectPage";
+import Skeleton from "./components/Skeleton";
+
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword/ResetPassword"));
+const Welcome = lazy(() => import("./pages/Welcome/Welcome"));
+const Profile = lazy(() => import("./pages/Profile/Profile"));
+const RequiredProfile = lazy(() => import("./pages/RequiredProfile/RequiredProfile"));
+const MyProjects = lazy(() => import("./pages/MyProjects/MyProjects"));
+const ProjectDetails = lazy(() => import("./pages/ProjectDetails/ProjectDetails"));
+const CreateProject = lazy(() => import("./pages/CreateProject/CreateProject"));
+const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
+const DiscoverProjects = lazy(() => import("./pages/DiscoverProjects/DiscoverProjects"));
+const FindCollaborators = lazy(() => import("./pages/FindCollaborators/FindCollaborators"));
+const RequestRole = lazy(() => import("./pages/RequestRole/RequestRole"));
+const RoleRequest = lazy(() => import("./pages/RoleRequest/RoleRequest"));
+const JoinRequests = lazy(() => import("./pages/JoinRequests/JoinRequests"));
+const InvitationDetails = lazy(() => import("./pages/InvitationDetails/InvitationDetails"));
+const ReviewCommitment = lazy(() => import("./pages/ReviewCommitment/ReviewCommitment"));
+const ProjectWorkspace = lazy(() => import("./pages/ProjectWorkspace/ProjectWorkspace"));
+const WorkspaceOverview = lazy(() => import("./pages/ProjectWorkspace/screens/WorkspaceOverview/WorkspaceOverview"));
+const TeamHealth = lazy(() => import("./pages/ProjectWorkspace/screens/TeamHealth/TeamHealth"));
+const Tasks = lazy(() => import("./pages/ProjectWorkspace/screens/Tasks/Tasks"));
+const CreateTask = lazy(() => import("./pages/ProjectWorkspace/screens/CreateTask/CreateTask"));
+const TaskDetail = lazy(() => import("./pages/ProjectWorkspace/screens/TaskDetail/TaskDetail"));
+const ReassignTask = lazy(() => import("./pages/ProjectWorkspace/screens/ReassignTask/ReassignTask"));
+const Team = lazy(() => import("./pages/ProjectWorkspace/screens/Team/Team"));
+const ReleaseRole = lazy(() => import("./pages/ProjectWorkspace/screens/ReleaseRole/ReleaseRole"));
+const Reminders = lazy(() => import("./pages/ProjectWorkspace/screens/Reminders/Reminders"));
+const ProjectUpdates = lazy(() => import("./pages/ProjectWorkspace/screens/ProjectUpdates/ProjectUpdates"));
+const Milestones = lazy(() => import("./pages/ProjectWorkspace/screens/Milestones/Milestones"));
+const Settings = lazy(() => import("./pages/Settings/Settings"));
+const SharingPrivacy = lazy(() => import("./pages/SharingPrivacy/SharingPrivacy"));
+const AccountDeletion = lazy(() => import("./pages/Settings/AccountDeletion"));
+const Notifications = lazy(() => import("./pages/Notifications/Notifications"));
+const ProjectCompletion = lazy(() => import("./pages/ProjectWorkspace/screens/ProjectCompletion/ProjectCompletion"));
+const ContributionSummary = lazy(() => import("./pages/ProjectWorkspace/screens/ContributionSummary/ContributionSummary"));
+const TeammateConfirmation = lazy(() => import("./pages/ProjectWorkspace/screens/TeammateConfirmation/TeammateConfirmation"));
+const PrivateProjectPage = lazy(() => import("./pages/ProjectWorkspace/screens/PrivateProjectPage/PrivateProjectPage"));
 
 function App() {
   return (
-    <Routes>
+    <Suspense fallback={<Skeleton />}>
+      <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/signup" element={<Signup />} />
@@ -119,7 +123,8 @@ function App() {
         </Route>
         <Route path="/projects/:id" element={<ProjectDetails />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 
