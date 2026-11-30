@@ -94,6 +94,19 @@ function TaskDetail() {
   const [isConfirmingDeleteTask, setIsConfirmingDeleteTask] = useState(false);
   const [isDeletingTask, setIsDeletingTask] = useState(false);
   const [deleteTaskError, setDeleteTaskError] = useState("");
+  const [isEditingTask, setIsEditingTask] = useState(false);
+  const [taskForm, setTaskForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+    priority: "",
+    estimatedHours: "",
+  });
+  const [taskFormErrors, setTaskFormErrors] = useState({});
+  const [taskSaving, setTaskSaving] = useState(false);
+  const [taskSaveError, setTaskSaveError] = useState("");
+  const [taskSaveSuccess, setTaskSaveSuccess] = useState("");
+  const [taskEditNoChanges, setTaskEditNoChanges] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentText, setEditingCommentText] = useState("");
   const [commentActionLoadingId, setCommentActionLoadingId] = useState(null);
@@ -284,6 +297,7 @@ function TaskDetail() {
           currentUser.name === task.assignee)),
   );
   const canChangeStatus = canManageMembers || isAssignee;
+  const canEditTask = isAssignee || canManageMembers;
   const canComment =
     isOwner ||
     canManageMembers ||
@@ -324,6 +338,132 @@ function TaskDetail() {
     setStatusError("");
     setSuccessMessage("");
     setNoChangesNotice(false);
+  };
+
+  const resetTaskForm = () => {
+    if (!task) return;
+    setTaskForm({
+      title: task.title || "",
+      description: task.description || "",
+      dueDate: task.dueDate || "",
+      priority: task.priority || "",
+      estimatedHours:
+        task.estimatedHours != null ? String(task.estimatedHours) : "",
+    });
+    setTaskFormErrors({});
+    setTaskSaveError("");
+    setTaskEditNoChanges(false);
+  };
+
+  const startEditingTask = () => {
+    resetTaskForm();
+    setTaskSaveSuccess("");
+    setIsEditingTask(true);
+  };
+
+  const cancelEditingTask = () => {
+    setIsEditingTask(false);
+    setTaskFormErrors({});
+    setTaskSaveError("");
+    setTaskEditNoChanges(false);
+  };
+
+  const handleTaskFieldChange = (field, value) => {
+    setTaskForm((previous) => ({ ...previous, [field]: value }));
+    setTaskFormErrors((previous) => ({ ...previous, [field]: undefined }));
+    setTaskSaveError("");
+    setTaskEditNoChanges(false);
+  };
+
+  const saveTaskEdits = async (event) => {
+    event.preventDefault();
+    if (!task || taskSaving) return;
+
+    const nextErrors = {};
+    const title = taskForm.title.trim();
+    if (!title) {
+      nextErrors.title = "Enter a task title.";
+    } else if (title.length > 200) {
+      nextErrors.title = "Task titles must be 200 characters or fewer.";
+    }
+
+    const rawHours = taskForm.estimatedHours.trim();
+    let estimatedHours = null;
+    if (rawHours !== "") {
+      const parsedHours = Number(rawHours);
+      if (!Number.isFinite(parsedHours) || parsedHours <= 0) {
+        nextErrors.estimatedHours = "Enter a positive number of hours.";
+      } else {
+        estimatedHours = parsedHours;
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setTaskFormErrors(nextErrors);
+      return;
+    }
+
+    const description = taskForm.description.trim();
+    const priority = taskForm.priority.trim();
+    const changes = {};
+
+    if (title !== (task.title || "")) changes.title = title;
+    if (description !== (task.description || "")) {
+      changes.description = description;
+    }
+    if (priority !== (task.priority || "")) changes.priority = priority;
+    if (taskForm.dueDate !== (task.dueDate || "")) {
+      changes.dueDate = taskForm.dueDate
+        ? new Date(`${taskForm.dueDate}T00:00:00.000Z`).toISOString()
+        : null;
+    }
+    const currentHours =
+      task.estimatedHours != null ? task.estimatedHours : null;
+    if (estimatedHours !== currentHours) {
+      changes.estimatedHours = estimatedHours;
+    }
+
+    if (Object.keys(changes).length === 0) {
+      setTaskEditNoChanges(true);
+      return;
+    }
+
+    setTaskFormErrors({});
+    setTaskSaveError("");
+    setTaskSaveSuccess("");
+    setTaskEditNoChanges(false);
+    setTaskSaving(true);
+
+    try {
+      await updateProjectTask(projectId, taskId, changes);
+      const updatedTask = await getProjectTask(projectId, taskId, {
+        memberships: project.memberships,
+        milestones,
+      });
+      setStatus(updatedTask.status);
+      setBlockerNote(updatedTask.blockerNote);
+      setTaskState({
+        projectId,
+        taskId,
+        retryCount: detailRetryCount,
+        loading: false,
+        error: "",
+        task: updatedTask,
+      });
+      setTaskSaveSuccess(`${updatedTask.title} saved.`);
+      setIsEditingTask(false);
+      try {
+        await refreshTasks();
+      } catch {
+        // The task list retries its own load when it mounts.
+      }
+    } catch (error) {
+      setTaskSaveError(
+        getErrorMessage(error, { fallback: "Task could not be updated." }),
+      );
+    } finally {
+      setTaskSaving(false);
+    }
   };
 
   const openFilePicker = () => {
@@ -1052,8 +1192,24 @@ function TaskDetail() {
 
   return (
     <section className={styles.page}>
-      <h2 className={styles.pageTitle}>Task detail</h2>
+      <div className={styles.pageHeader}>
+        <h2 className={styles.pageTitle}>Task detail</h2>
+        {canEditTask && !isEditingTask && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={startEditingTask}
+          >
+            Edit task
+          </Button>
+        )}
+      </div>
 
+      {taskSaveSuccess && (
+        <Alert variant="success" title="Task updated">
+          {taskSaveSuccess}
+        </Alert>
+      )}
       {decisionError && (
         <Alert variant="error" title="Decision not saved">
           {decisionError}
@@ -1079,6 +1235,85 @@ function TaskDetail() {
         ))}
 
       <TaskSummaryCard task={task} milestone={milestone} />
+      {isEditingTask && (
+        <div className={styles.panel}>
+          <h3 className={styles.sectionTitle}>Edit task</h3>
+          {taskSaveError && (
+            <Alert variant="error" title="Task could not be updated">
+              {taskSaveError}
+            </Alert>
+          )}
+          {taskEditNoChanges && (
+            <Alert variant="info">No task changes to save.</Alert>
+          )}
+          <form className={styles.editTaskForm} onSubmit={saveTaskEdits} noValidate>
+            <Input
+              label="Title"
+              required
+              maxLength={200}
+              value={taskForm.title}
+              onChange={(event) =>
+                handleTaskFieldChange("title", event.target.value)
+              }
+              error={taskFormErrors.title}
+            />
+            <Input
+              label="Description"
+              multiline
+              value={taskForm.description}
+              onChange={(event) =>
+                handleTaskFieldChange("description", event.target.value)
+              }
+            />
+            <div className={styles.editTaskGrid}>
+              <Input
+                label="Due date"
+                type="date"
+                value={taskForm.dueDate}
+                onChange={(event) =>
+                  handleTaskFieldChange("dueDate", event.target.value)
+                }
+              />
+              <Input
+                label="Priority"
+                value={taskForm.priority}
+                onChange={(event) =>
+                  handleTaskFieldChange("priority", event.target.value)
+                }
+                placeholder="Optional"
+              />
+              <Input
+                label="Estimated hours"
+                type="number"
+                min="0"
+                step="any"
+                value={taskForm.estimatedHours}
+                onChange={(event) =>
+                  handleTaskFieldChange("estimatedHours", event.target.value)
+                }
+                error={taskFormErrors.estimatedHours}
+              />
+            </div>
+            <div className={styles.editTaskActions}>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={taskSaving}
+                onClick={cancelEditingTask}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={taskSaving}
+                loadingText="Saving…"
+              >
+                Save changes
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
       {task.createdBy && (
         <p className={styles.metaLine}>Created by {task.createdBy}</p>
       )}

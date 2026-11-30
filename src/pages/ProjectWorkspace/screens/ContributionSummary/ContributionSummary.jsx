@@ -8,13 +8,10 @@ import DoneTaskList from "../../shared/DoneTaskList";
 import StatusTag, { getContributionStatusLabel } from "../../shared/StatusTag";
 import { useContribution } from "../../shared/useContribution";
 import { useContributionContext } from "../../shared/useContributionContext";
-import { useSimulate } from "../../useSimulate";
 import { SEP, formatDate } from "../../workspaceFormat";
 import shared from "../shared.module.css";
 import ReviewCard from "./ReviewCard";
 import styles from "./ContributionSummary.module.css";
-
-const LOAD_VARIANTS = ["loadfail", "empty"];
 
 // "My contribution summary": a member reviews the wording of their own
 // contribution (built from their saved Done tasks) and saves it as Reviewed.
@@ -24,8 +21,6 @@ function ContributionSummary() {
   const { projectId } = useParams();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const simulate = useSimulate();
-  const variant = LOAD_VARIANTS.includes(simulate) ? simulate : null;
 
   const input = useMemo(
     () =>
@@ -43,7 +38,6 @@ function ContributionSummary() {
   const { isLoading, data, error, retry, update } = useContribution({
     projectId,
     input,
-    variant,
   });
 
   const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | error
@@ -51,9 +45,6 @@ function ContributionSummary() {
   const [justSaved, setJustSaved] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const savingRef = useRef(false);
-  // In dev, ?simulate=fail makes the FIRST save fail so the retry path can be
-  // tried; the next attempt succeeds. A state initialiser keeps it per visit.
-  const [failNextSave, setFailNextSave] = useState(simulate === "fail");
 
   const workspacePath = `/projects/${projectId}/workspace`;
   const completionPath = `${workspacePath}/completion${search}`;
@@ -64,11 +55,8 @@ function ContributionSummary() {
     setSaveStatus("saving");
     setSaveErrorMessage("");
     setJustSaved(false);
-    const shouldFail = failNextSave;
-    setFailNextSave(false);
     try {
       const saved = await saveOwnReview(projectId, me.id, review, {
-        simulateFail: shouldFail,
         existingId: data.contributionId,
       });
       update(saved);

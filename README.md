@@ -249,7 +249,6 @@ For the Vercel environment setup, see [Staging](#staging).
 ## In progress
 
 - Reminders "Request new date" and "Mark done" are not connected to the backend yet.
-- Editing a member's role on the Team screen is not saved to the backend yet.
 - Team health uses fallback data when its endpoint is unavailable.
 - Automated tests are planned.
 

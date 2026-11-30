@@ -5,7 +5,7 @@ const DEFAULT_NETWORK_MESSAGE =
 const SERVER_ERROR_MESSAGE =
   "Something went wrong on our side. Try again in a moment.";
 const RATE_LIMIT_MESSAGE =
-  "Too many attempts. Try again in a few minutes.";
+  "Too many requests. Please wait a moment and try again.";
 
 const GENERIC_MESSAGES = new Set([
   "Something went wrong",
