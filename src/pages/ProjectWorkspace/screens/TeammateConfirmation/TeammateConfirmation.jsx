@@ -378,11 +378,18 @@ function TeammateConfirmation() {
                     )}
 
                     {Array.isArray(contribution.evidence) &&
-                      contribution.evidence.length > 0 && (
+                      contribution.evidence.filter(
+                        (item) => item.type !== "TASK_COMPLETION" && item.url,
+                      ).length > 0 && (
                         <div className={styles.evidenceBlock}>
                           <p className={styles.evidenceLabel}>Evidence</p>
                           <ul className={styles.evidenceList}>
-                            {contribution.evidence.map((item, idx) => {
+                            {contribution.evidence
+                              .filter(
+                                (item) =>
+                                  item.type !== "TASK_COMPLETION" && item.url,
+                              )
+                              .map((item, idx) => {
                               const label =
                                 item.title ||
                                 item.label ||

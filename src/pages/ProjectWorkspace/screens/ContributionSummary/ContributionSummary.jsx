@@ -1,9 +1,14 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
 import Skeleton from "../../../../components/Skeleton";
-import { saveOwnReview } from "../../../../services/contributionsService";
+import {
+  getProjectContributions,
+  saveOwnReview,
+  updateContribution,
+} from "../../../../services/contributionsService";
+import { getErrorMessage } from "../../../../services/errorMessage";
 import DoneTaskList from "../../shared/DoneTaskList";
 import StatusTag, { getContributionStatusLabel } from "../../shared/StatusTag";
 import { useContribution } from "../../shared/useContribution";
@@ -40,11 +45,91 @@ function ContributionSummary() {
     input,
   });
 
+  const contributionParam = useMemo(
+    () => new URLSearchParams(search).get("contribution"),
+    [search],
+  );
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  const [lookupResult, setLookupResult] = useState({
+    key: null,
+    status: "idle",
+    error: "",
+  });
+  const lookupKey = contributionParam
+    ? `${contributionParam}|${lookupAttempt}`
+    : null;
+
+  useEffect(() => {
+    if (!contributionParam || loading) return undefined;
+    let isCurrent = true;
+
+    getProjectContributions(projectId)
+      .then((contributions) => {
+        if (!isCurrent) return;
+        const contribution = contributions.find(
+          (item) => item.id === String(contributionParam),
+        );
+        const memberId =
+          contribution?.member?.user?.id ??
+          contribution?.member?.userId ??
+          contribution?.member?.id;
+        const currentUserId = me?.user?.id ?? me?.userId ?? me?.id;
+        const isAuthor = Boolean(
+          memberId &&
+            currentUserId &&
+            String(memberId) === String(currentUserId),
+        );
+
+        if (contribution && memberId && !isAuthor) {
+          navigate(
+            `/projects/${projectId}/workspace/contributions/review/${encodeURIComponent(memberId)}`,
+            { replace: true },
+          );
+          return;
+        }
+
+        setLookupResult({ key: lookupKey, status: "done", error: "" });
+      })
+      .catch((lookupError) => {
+        if (!isCurrent) return;
+        console.error("Failed to resolve contribution link:", lookupError);
+        setLookupResult({
+          key: lookupKey,
+          status: "error",
+          error: getErrorMessage(lookupError, {
+            fallback: "Something went wrong. Try again.",
+          }),
+        });
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [contributionParam, loading, lookupKey, me, navigate, projectId]);
+
+  const lookupPending =
+    Boolean(contributionParam) &&
+    (loading || lookupResult.key !== lookupKey);
+  const lookupError =
+    contributionParam && lookupResult.status === "error"
+      ? lookupResult.error
+      : "";
+
   const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | error
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+  const [resubmitStatus, setResubmitStatus] = useState("idle"); // idle | resubmitting | error
+  const [resubmitErrorMessage, setResubmitErrorMessage] = useState("");
   const [justSaved, setJustSaved] = useState(false);
+  const [resubmitted, setResubmitted] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const savingRef = useRef(false);
+  const resubmittingRef = useRef(false);
+
+  useEffect(() => {
+    if (!resubmitted) return undefined;
+    const timer = setTimeout(() => setResubmitted(false), 5000);
+    return () => clearTimeout(timer);
+  }, [resubmitted]);
 
   const workspacePath = `/projects/${projectId}/workspace`;
   const completionPath = `${workspacePath}/completion${search}`;
@@ -74,7 +159,44 @@ function ContributionSummary() {
     }
   }
 
-  if (isLoading) {
+  async function handleResubmit(review) {
+    if (resubmittingRef.current) return;
+    resubmittingRef.current = true;
+    setResubmitStatus("resubmitting");
+    setResubmitErrorMessage("");
+    setJustSaved(false);
+    setResubmitted(false);
+    try {
+      const saved = await updateContribution(projectId, data.contributionId, {
+        title: review.summary,
+        description: review.note,
+      });
+      update({
+        summary: saved.title || review.summary,
+        note: saved.description ?? review.note,
+        status: saved.status,
+        isChangesRequested: false,
+        acknowledged: false,
+        reviewedOn: "",
+        memberAcknowledgedAt: null,
+      });
+      setFormVersion((version) => version + 1);
+      setResubmitStatus("idle");
+      setResubmitted(true);
+    } catch (resubmitError) {
+      console.error("Failed to resubmit contribution:", resubmitError);
+      setResubmitErrorMessage(
+        getErrorMessage(resubmitError, {
+          fallback: "Couldn't resubmit your contribution. Try again.",
+        }),
+      );
+      setResubmitStatus("error");
+    } finally {
+      resubmittingRef.current = false;
+    }
+  }
+
+  if (isLoading || lookupPending) {
     return (
       <div aria-busy="true">
         <h2 className={shared.title}>My contribution summary</h2>
@@ -179,6 +301,23 @@ function ContributionSummary() {
     );
   }
 
+  if (lookupError) {
+    return (
+      <div>
+        <h2 className={shared.title}>My contribution summary</h2>
+        <Alert variant="error" title="Couldn't open contribution">
+          {lookupError}
+        </Alert>
+        <Button
+          fullWidth
+          onClick={() => setLookupAttempt((count) => count + 1)}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
   if (error || !data) {
     return (
       <div>
@@ -198,10 +337,6 @@ function ContributionSummary() {
     data.reviewedOn || data.acknowledged || data.memberAcknowledgedAt,
   );
   const isConfirmed = Boolean(data.confirmedBy);
-  // GAP: there is no edit endpoint. Once saved and acknowledged the wording is
-  // read-only; editing waits for a backend PATCH.
-  const isLocked = isConfirmed || isReviewed;
-  const lockedReason = isConfirmed ? "confirmed" : "reviewed";
 
   const reviews = Array.isArray(data.reviews) ? data.reviews : [];
   const latestReview = [...reviews].sort((a, b) => {
@@ -210,7 +345,11 @@ function ContributionSummary() {
     return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
   })[0] ?? null;
 
-  const isChangesRequested = latestReview?.decision === "CHANGES_REQUESTED";
+  const isChangesRequested = Boolean(data.isChangesRequested);
+  // A changes-requested contribution stays editable even after the member
+  // acknowledged the earlier wording; resubmitting clears that acknowledgement.
+  const isLocked = isConfirmed || (isReviewed && !isChangesRequested);
+  const lockedReason = isConfirmed ? "confirmed" : "reviewed";
 
   if (taskCount === 0) {
     return (
@@ -254,6 +393,13 @@ function ContributionSummary() {
         This is a teammate confirmation of wording, not a verified impact claim.
       </Alert>
     );
+  } else if (resubmitted) {
+    banner = (
+      <Alert variant="success" title="Contribution resubmitted">
+        Your revised wording is back in review. Acknowledge it again below so{" "}
+        {data.reviewer} can confirm it.
+      </Alert>
+    );
   } else if (justSaved) {
     banner = (
       <Alert variant="success" title="Contribution reviewed">
@@ -293,9 +439,12 @@ function ContributionSummary() {
             lockedReason={lockedReason}
             taskCount={taskCount}
             reviewer={data.reviewer}
-            status={saveStatus}
-            errorMessage={saveErrorMessage}
-            onSave={handleSave}
+            status={isChangesRequested ? resubmitStatus : saveStatus}
+            errorMessage={
+              isChangesRequested ? resubmitErrorMessage : saveErrorMessage
+            }
+            resubmit={isChangesRequested}
+            onSave={isChangesRequested ? handleResubmit : handleSave}
             onCancel={() => navigate(completionPath)}
           />
         </div>
