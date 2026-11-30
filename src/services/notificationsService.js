@@ -18,6 +18,7 @@ const notificationTypeLabels = {
   MILESTONE_UPDATE: "Milestone update",
   TEAM_UPDATE: "Team update",
   CONTRIBUTION_REVIEW: "Contribution review",
+  CONTRIBUTION_SUBMITTED: "Contribution review",
   EVIDENCE_ADDED: "Evidence added",
   PROJECT_COMPLETED: "Project completed",
 };
@@ -63,6 +64,15 @@ function getNotificationAction(notification) {
         return {
           actionLabel: "View contribution",
           to: `/projects/${encodeURIComponent(projectId)}/workspace/contributions`,
+        };
+      }
+      break;
+
+    case "CONTRIBUTION_SUBMITTED":
+      if (projectId && data?.contributionId) {
+        return {
+          actionLabel: "Review contribution",
+          to: `/projects/${encodeURIComponent(projectId)}/workspace/contributions?contribution=${encodeURIComponent(data.contributionId)}`,
         };
       }
       break;

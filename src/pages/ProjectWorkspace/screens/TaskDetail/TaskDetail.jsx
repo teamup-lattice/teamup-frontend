@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
 import EmptyState from "../../../../components/EmptyState";
+import EvidenceDownloadLink from "../../../../components/EvidenceDownloadLink";
 import Input from "../../../../components/Input";
 import Select from "../../../../components/Select";
 import Skeleton from "../../../../components/Skeleton";
@@ -22,6 +23,7 @@ import {
   typeFromFile,
   uploadEvidenceFile,
 } from "../../../../services/evidenceService";
+import { isCloudinaryRawUrl } from "../../../../services/evidenceDownload";
 import { getErrorMessage } from "../../../../services/errorMessage";
 import {
   decideDateExtensionRequest,
@@ -1338,9 +1340,19 @@ function TaskDetail() {
                 )}
                 {safeFileUrl && (
                   <p>
-                    <a href={safeFileUrl} target="_blank" rel="noreferrer">
-                      View attached file
-                    </a>
+                    {isCloudinaryRawUrl(safeFileUrl) ? (
+                      <EvidenceDownloadLink
+                        url={safeFileUrl}
+                        name={contribution.title}
+                        fileType={contribution.fileType}
+                      >
+                        View attached file
+                      </EvidenceDownloadLink>
+                    ) : (
+                      <a href={safeFileUrl} target="_blank" rel="noreferrer">
+                        View attached file
+                      </a>
+                    )}
                   </p>
                 )}
                 {contribution.evidence.length > 0 && (
