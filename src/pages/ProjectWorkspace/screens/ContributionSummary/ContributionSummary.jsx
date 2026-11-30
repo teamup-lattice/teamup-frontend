@@ -4,6 +4,7 @@ import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
 import Skeleton from "../../../../components/Skeleton";
 import {
+  getProjectContributions,
   saveOwnReview,
   updateContribution,
 } from "../../../../services/contributionsService";
@@ -43,6 +44,76 @@ function ContributionSummary() {
     projectId,
     input,
   });
+
+  const contributionParam = useMemo(
+    () => new URLSearchParams(search).get("contribution"),
+    [search],
+  );
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  const [lookupResult, setLookupResult] = useState({
+    key: null,
+    status: "idle",
+    error: "",
+  });
+  const lookupKey = contributionParam
+    ? `${contributionParam}|${lookupAttempt}`
+    : null;
+
+  useEffect(() => {
+    if (!contributionParam || loading) return undefined;
+    let isCurrent = true;
+
+    getProjectContributions(projectId)
+      .then((contributions) => {
+        if (!isCurrent) return;
+        const contribution = contributions.find(
+          (item) => item.id === String(contributionParam),
+        );
+        const memberId =
+          contribution?.member?.user?.id ??
+          contribution?.member?.userId ??
+          contribution?.member?.id;
+        const currentUserId = me?.user?.id ?? me?.userId ?? me?.id;
+        const isAuthor = Boolean(
+          memberId &&
+            currentUserId &&
+            String(memberId) === String(currentUserId),
+        );
+
+        if (contribution && memberId && !isAuthor) {
+          navigate(
+            `/projects/${projectId}/workspace/contributions/review/${encodeURIComponent(memberId)}`,
+            { replace: true },
+          );
+          return;
+        }
+
+        setLookupResult({ key: lookupKey, status: "done", error: "" });
+      })
+      .catch((lookupError) => {
+        if (!isCurrent) return;
+        console.error("Failed to resolve contribution link:", lookupError);
+        setLookupResult({
+          key: lookupKey,
+          status: "error",
+          error: getErrorMessage(lookupError, {
+            fallback: "Something went wrong. Try again.",
+          }),
+        });
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [contributionParam, loading, lookupKey, me, navigate, projectId]);
+
+  const lookupPending =
+    Boolean(contributionParam) &&
+    (loading || lookupResult.key !== lookupKey);
+  const lookupError =
+    contributionParam && lookupResult.status === "error"
+      ? lookupResult.error
+      : "";
 
   const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | error
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
@@ -125,7 +196,7 @@ function ContributionSummary() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || lookupPending) {
     return (
       <div aria-busy="true">
         <h2 className={shared.title}>My contribution summary</h2>
@@ -226,6 +297,23 @@ function ContributionSummary() {
             </section>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (lookupError) {
+    return (
+      <div>
+        <h2 className={shared.title}>My contribution summary</h2>
+        <Alert variant="error" title="Couldn't open contribution">
+          {lookupError}
+        </Alert>
+        <Button
+          fullWidth
+          onClick={() => setLookupAttempt((count) => count + 1)}
+        >
+          Retry
+        </Button>
       </div>
     );
   }
