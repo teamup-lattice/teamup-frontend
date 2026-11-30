@@ -1,9 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
 import Skeleton from "../../../../components/Skeleton";
-import { saveOwnReview } from "../../../../services/contributionsService";
+import {
+  saveOwnReview,
+  updateContribution,
+} from "../../../../services/contributionsService";
+import { getErrorMessage } from "../../../../services/errorMessage";
 import DoneTaskList from "../../shared/DoneTaskList";
 import StatusTag, { getContributionStatusLabel } from "../../shared/StatusTag";
 import { useContribution } from "../../shared/useContribution";
@@ -42,9 +46,19 @@ function ContributionSummary() {
 
   const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | error
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+  const [resubmitStatus, setResubmitStatus] = useState("idle"); // idle | resubmitting | error
+  const [resubmitErrorMessage, setResubmitErrorMessage] = useState("");
   const [justSaved, setJustSaved] = useState(false);
+  const [resubmitted, setResubmitted] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const savingRef = useRef(false);
+  const resubmittingRef = useRef(false);
+
+  useEffect(() => {
+    if (!resubmitted) return undefined;
+    const timer = setTimeout(() => setResubmitted(false), 5000);
+    return () => clearTimeout(timer);
+  }, [resubmitted]);
 
   const workspacePath = `/projects/${projectId}/workspace`;
   const completionPath = `${workspacePath}/completion${search}`;
@@ -71,6 +85,43 @@ function ContributionSummary() {
       setSaveErrorMessage(saveError.message || "Couldn't save your review");
       setSaveStatus("error");
       savingRef.current = false;
+    }
+  }
+
+  async function handleResubmit(review) {
+    if (resubmittingRef.current) return;
+    resubmittingRef.current = true;
+    setResubmitStatus("resubmitting");
+    setResubmitErrorMessage("");
+    setJustSaved(false);
+    setResubmitted(false);
+    try {
+      const saved = await updateContribution(projectId, data.contributionId, {
+        title: review.summary,
+        description: review.note,
+      });
+      update({
+        summary: saved.title || review.summary,
+        note: saved.description ?? review.note,
+        status: saved.status,
+        isChangesRequested: false,
+        acknowledged: false,
+        reviewedOn: "",
+        memberAcknowledgedAt: null,
+      });
+      setFormVersion((version) => version + 1);
+      setResubmitStatus("idle");
+      setResubmitted(true);
+    } catch (resubmitError) {
+      console.error("Failed to resubmit contribution:", resubmitError);
+      setResubmitErrorMessage(
+        getErrorMessage(resubmitError, {
+          fallback: "Couldn't resubmit your contribution. Try again.",
+        }),
+      );
+      setResubmitStatus("error");
+    } finally {
+      resubmittingRef.current = false;
     }
   }
 
@@ -198,10 +249,6 @@ function ContributionSummary() {
     data.reviewedOn || data.acknowledged || data.memberAcknowledgedAt,
   );
   const isConfirmed = Boolean(data.confirmedBy);
-  // GAP: there is no edit endpoint. Once saved and acknowledged the wording is
-  // read-only; editing waits for a backend PATCH.
-  const isLocked = isConfirmed || isReviewed;
-  const lockedReason = isConfirmed ? "confirmed" : "reviewed";
 
   const reviews = Array.isArray(data.reviews) ? data.reviews : [];
   const latestReview = [...reviews].sort((a, b) => {
@@ -210,7 +257,11 @@ function ContributionSummary() {
     return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
   })[0] ?? null;
 
-  const isChangesRequested = latestReview?.decision === "CHANGES_REQUESTED";
+  const isChangesRequested = Boolean(data.isChangesRequested);
+  // A changes-requested contribution stays editable even after the member
+  // acknowledged the earlier wording; resubmitting clears that acknowledgement.
+  const isLocked = isConfirmed || (isReviewed && !isChangesRequested);
+  const lockedReason = isConfirmed ? "confirmed" : "reviewed";
 
   if (taskCount === 0) {
     return (
@@ -254,6 +305,13 @@ function ContributionSummary() {
         This is a teammate confirmation of wording, not a verified impact claim.
       </Alert>
     );
+  } else if (resubmitted) {
+    banner = (
+      <Alert variant="success" title="Contribution resubmitted">
+        Your revised wording is back in review. Acknowledge it again below so{" "}
+        {data.reviewer} can confirm it.
+      </Alert>
+    );
   } else if (justSaved) {
     banner = (
       <Alert variant="success" title="Contribution reviewed">
@@ -293,9 +351,12 @@ function ContributionSummary() {
             lockedReason={lockedReason}
             taskCount={taskCount}
             reviewer={data.reviewer}
-            status={saveStatus}
-            errorMessage={saveErrorMessage}
-            onSave={handleSave}
+            status={isChangesRequested ? resubmitStatus : saveStatus}
+            errorMessage={
+              isChangesRequested ? resubmitErrorMessage : saveErrorMessage
+            }
+            resubmit={isChangesRequested}
+            onSave={isChangesRequested ? handleResubmit : handleSave}
             onCancel={() => navigate(completionPath)}
           />
         </div>

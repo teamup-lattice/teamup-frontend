@@ -25,6 +25,7 @@ function ReviewCard({
   reviewer,
   status,
   errorMessage,
+  resubmit = false,
   onSave,
   onCancel,
 }) {
@@ -129,7 +130,14 @@ function ReviewCard({
           tabIndex={-1}
           className={`${shared.errorWrap} ${styles.errorSpace}`}
         >
-          <Alert variant="error" title="Couldn't save your review">
+          <Alert
+            variant="error"
+            title={
+              resubmit
+                ? "Couldn't resubmit your contribution"
+                : "Couldn't save your review"
+            }
+          >
             {errorMessage || "Your wording is still here. Check your connection and try again."}
           </Alert>
         </div>
@@ -139,10 +147,16 @@ function ReviewCard({
         <Button
           type="submit"
           loading={isSaving}
-          loadingText="Saving…"
+          loadingText={resubmit ? "Resubmitting…" : "Saving…"}
           disabled={isSaving}
         >
-          {hasError ? "Retry save" : "Save as Reviewed"}
+          {resubmit
+            ? hasError
+              ? "Retry resubmit"
+              : "Resubmit for review"
+            : hasError
+              ? "Retry save"
+              : "Save as Reviewed"}
         </Button>
         <Button variant="secondary" disabled={isSaving} onClick={onCancel}>
           Cancel

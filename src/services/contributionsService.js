@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { getErrorMessage, getFieldErrors } from "./errorMessage";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -79,6 +80,14 @@ function mapContribution(contribution) {
       typeof contribution.description === "string"
         ? contribution.description
         : "",
+    artifactUrl:
+      typeof contribution.artifactUrl === "string"
+        ? contribution.artifactUrl
+        : "",
+    fileUrl:
+      typeof contribution.fileUrl === "string" ? contribution.fileUrl : "",
+    fileType:
+      typeof contribution.fileType === "string" ? contribution.fileType : "",
     status:
       typeof contribution.status === "string" ? contribution.status : "",
     submittedAt:
@@ -270,6 +279,19 @@ function latestReview(contribution, decision) {
   );
 }
 
+function latestReviewOf(contribution) {
+  const reviews = Array.isArray(contribution?.reviews)
+    ? contribution.reviews
+    : [];
+  return (
+    [...reviews].sort((a, b) => {
+      const aTime = Date.parse(a.createdAt);
+      const bTime = Date.parse(b.createdAt);
+      return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
+    })[0] ?? null
+  );
+}
+
 export async function getContribution(projectId, input, { variant = null } = {}) {
   if (variant === "loadfail") throw new Error("Request failed");
 
@@ -281,6 +303,9 @@ export async function getContribution(projectId, input, { variant = null } = {})
   const isConfirmed = current?.status === "CONFIRMED";
   const isOwnerContribution = current?.member?.accessRole === "OWNER";
   const confirmedReview = isConfirmed ? latestReview(current, "CONFIRMED") : null;
+  const latestReviewEntry = latestReviewOf(current);
+  const latestReviewDecision = latestReviewEntry?.decision ?? "";
+  const isChangesRequested = latestReviewDecision === "CHANGES_REQUESTED";
   const confirmedUserIds = new Set(
     contributions
       .filter((item) => item.status === "CONFIRMED")
@@ -299,6 +324,9 @@ export async function getContribution(projectId, input, { variant = null } = {})
     role: member.role,
     summary: current?.title ?? draftSummary(tasks),
     note: current?.description ?? "",
+    status: current?.status ?? "",
+    latestReviewDecision,
+    isChangesRequested,
     tasks,
     acknowledged:
       Boolean(current?.memberAcknowledgedAt) ||
@@ -374,6 +402,60 @@ export async function saveOwnReview(
     pendingAcknowledges.set(key, contributionId);
     acknowledgeError.contributionId = contributionId;
     throw acknowledgeError;
+  }
+}
+
+// Edits and resubmits a contribution after changes were requested. A successful
+// resubmit returns it to PENDING_REVIEW and clears the member's acknowledgement.
+export async function updateContribution(
+  projectId,
+  contributionId,
+  { title, description } = {},
+) {
+  if (!contributionId) throw new Error("Contribution is missing an id.");
+
+  const body = { title };
+  if (description !== undefined && description !== null) {
+    body.description = description;
+  }
+
+  try {
+    const response = await api.patch(
+      `/api/projects/${encodeURIComponent(projectId)}/contributions/${encodeURIComponent(contributionId)}`,
+      body,
+    );
+    const mapped = mapContribution(response?.contribution ?? response);
+    return {
+      ...mapped,
+      acknowledged: false,
+      reviewedOn: "",
+      memberAcknowledgedAt: null,
+    };
+  } catch (error) {
+    const friendlyError = new Error();
+    friendlyError.status = error?.status;
+
+    if (error?.status === 400) {
+      friendlyError.message = getErrorMessage(error, {
+        fallback: "Please check the details you entered and try again.",
+      });
+      friendlyError.fieldErrors = getFieldErrors(error);
+      friendlyError.errors = error.errors;
+      throw friendlyError;
+    }
+    if (error?.status === 403) {
+      friendlyError.message = "Only the contributor can edit this";
+      throw friendlyError;
+    }
+    if (error?.status === 404) {
+      friendlyError.message = "Contribution not found";
+      throw friendlyError;
+    }
+    if (error?.status === 409) {
+      friendlyError.message = "This contribution isn't waiting on changes anymore";
+      throw friendlyError;
+    }
+    throw error;
   }
 }
 
