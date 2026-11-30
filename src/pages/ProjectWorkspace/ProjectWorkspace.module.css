@@ -8,18 +8,32 @@
 .breadcrumb {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  color: color-mix(in srgb, var(--color-text-secondary) 75%, transparent);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.breadcrumbSeparator {
+  opacity: 0.65;
+}
+
+.breadcrumbCurrent {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
 }
 
 .projectHeader {
-  margin: var(--space-5) 0;
+  margin: var(--space-2) 0 var(--space-5);
 }
 
 .title {
   margin: 0;
+  color: var(--color-navy);
   font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
   line-height: var(--line-height-heading);
 }
 
@@ -27,10 +41,69 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-label);
+}
+
+.ownerMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: 50%;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.ownerName {
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+}
+
+.accessBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.accessBadgeOwner {
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+}
+
+.accessBadgeMember {
+  background: var(--color-action-disabled);
+  color: var(--color-text-secondary);
+}
+
+.ownerRole {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
 }
 
 .navigation {
@@ -104,8 +177,16 @@
 .navigation .navLink:hover,
 .navigation .navLink:focus-visible {
   color: var(--color-navy);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
+}
+
+.mainTabs .navLink:hover {
+  background: color-mix(in srgb, var(--color-action-disabled) 55%, transparent);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+
+.subLinks .navLink:hover {
+  background: var(--color-action-disabled);
 }
 
 .navigation .navLink.active:hover,
@@ -118,7 +199,7 @@
   outline-offset: 2px;
 }
 
-.navLink:focus-visible {
+.mainTabs .navLink:focus-visible {
   border-radius: 2px;
 }
 
@@ -126,11 +207,85 @@
   display: none;
 }
 
+.mobileSection [class*="field"] {
+  margin-bottom: 0;
+}
+
+.mobileSection select {
+  min-height: var(--input-height);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--color-card);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-navy) 5%, transparent);
+}
+
+.mobileSection select:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
+}
+
 .screen {
-  padding-top: 16px;
+  padding-top: var(--space-4);
+}
+
+.screen [class*="card"]:not([class*="cards"]):not([class*="Title"]):not([class*="Header"]):not([class*="Row"]):not([class*="List"]):not([class*="Grid"]) {
+  border-color: var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  padding-inline: var(--space-5);
+}
+
+.workspace button:active {
+  background-color: color-mix(in srgb, var(--color-purple-light) 65%, var(--color-card));
+}
+
+.navigation .navLink:active {
+  background-color: var(--color-action-disabled);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace button,
+  .navLink,
+  .screen [class*="card"]:not([class*="cards"]):not([class*="Title"]):not([class*="Header"]):not([class*="Row"]):not([class*="List"]):not([class*="Grid"]),
+  .mobileSection select {
+    transition:
+      transform 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .workspace button:active,
+  .navLink:active {
+    transform: scale(0.98);
+  }
+
+  .screen [class*="card"]:not([class*="cards"]):not([class*="Title"]):not([class*="Header"]):not([class*="Row"]):not([class*="List"]):not([class*="Grid"]):active {
+    transform: scale(0.99);
+  }
+
+  .screen {
+    animation: screenFadeIn 180ms ease-out;
+  }
+}
+
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {
+  .screen [class*="card"]:not([class*="cards"]):not([class*="Title"]):not([class*="Header"]):not([class*="Row"]):not([class*="List"]):not([class*="Grid"]) {
+    padding-inline: var(--space-4);
+  }
+
   .navigation {
     display: none;
   }

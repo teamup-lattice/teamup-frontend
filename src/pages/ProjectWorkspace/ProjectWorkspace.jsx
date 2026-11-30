@@ -489,6 +489,10 @@ function ProjectWorkspace() {
     retryMilestones,
   };
 
+  const currentUserInitial = currentUser.name
+    ? currentUser.name.trim().charAt(0).toUpperCase()
+    : "";
+
   const sectionPath = (section) =>
     section === "overview" ? workspacePath : `${workspacePath}/${section}`;
   const navigationTarget = (path) => `${path}${location.search}`;
@@ -499,8 +503,10 @@ function ProjectWorkspace() {
     <div className={styles.workspace}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
         <span>My Projects</span>
-        <span aria-hidden="true">/</span>
-        <span>{project?.name || "Loading project..."}</span>
+        <span className={styles.breadcrumbSeparator} aria-hidden="true">/</span>
+        <span className={styles.breadcrumbCurrent}>
+          {project?.name || "Loading project..."}
+        </span>
       </nav>
 
       <header className={styles.projectHeader}>
@@ -508,14 +514,25 @@ function ProjectWorkspace() {
         <p className={styles.meta}>
           {project?.status && <StatusTag status={project.status} />}
           {currentUser.name && (
-            <span>
-              {[
-                currentUser.name,
-                currentUser.accessLevel,
-                currentUser.role,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+            <span className={styles.ownerMeta}>
+              <span className={styles.avatar} aria-hidden="true">
+                {currentUserInitial}
+              </span>
+              <span className={styles.ownerName}>{currentUser.name}</span>
+              {currentUser.accessLevel && (
+                <span
+                  className={`${styles.accessBadge} ${
+                    currentUser.accessLevel === "OWNER"
+                      ? styles.accessBadgeOwner
+                      : styles.accessBadgeMember
+                  }`}
+                >
+                  {currentUser.accessLevel}
+                </span>
+              )}
+              {currentUser.role && (
+                <span className={styles.ownerRole}>{currentUser.role}</span>
+              )}
             </span>
           )}
         </p>
