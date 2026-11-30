@@ -1,5 +1,8 @@
 const API_URL = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = "teamup_token";
+const RATE_LIMIT_MESSAGE =
+  "Too many requests. Please wait a moment and try again.";
+const inFlightGets = new Map();
 let refreshPromise = null;
 
 export function getToken() {
@@ -43,7 +46,7 @@ function refreshToken() {
   return refreshPromise;
 }
 
-async function request(
+async function executeRequest(
   method,
   path,
   body,
@@ -111,7 +114,9 @@ async function request(
       }
     }
 
-    const error = new Error(data.message || "Something went wrong");
+    const fallbackMessage =
+      response.status === 429 ? RATE_LIMIT_MESSAGE : "Something went wrong";
+    const error = new Error(data.message || fallbackMessage);
     error.status = response.status;
     error.errors = data.errors;
     error.data = data;
@@ -120,6 +125,38 @@ async function request(
   }
 
   return data;
+}
+
+function request(
+  method,
+  path,
+  body,
+  isRetry = false,
+  tokenOverride,
+  options = {},
+) {
+  if (method === "GET" && !isRetry) {
+    const token = tokenOverride ?? getToken() ?? "";
+    const key = `${token}::${path}`;
+    const existing = inFlightGets.get(key);
+    if (existing) return existing;
+
+    const promise = executeRequest(
+      method,
+      path,
+      body,
+      isRetry,
+      tokenOverride,
+      options,
+    ).finally(() => {
+      inFlightGets.delete(key);
+    });
+
+    inFlightGets.set(key, promise);
+    return promise;
+  }
+
+  return executeRequest(method, path, body, isRetry, tokenOverride, options);
 }
 
 export const api = {

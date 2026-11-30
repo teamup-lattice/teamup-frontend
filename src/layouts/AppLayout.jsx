@@ -98,7 +98,7 @@ function AppLayout() {
       isCurrent = false;
       window.removeEventListener("notifications:changed", loadUnreadCount);
     };
-  }, [pathname]);
+  }, []);
 
   const handleSidebarLinkClick = () => {
     if (window.matchMedia(MOBILE_QUERY).matches) {
