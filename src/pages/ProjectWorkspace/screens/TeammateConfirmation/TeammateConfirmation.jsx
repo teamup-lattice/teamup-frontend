@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Alert from "../../../../components/Alert";
 import Button from "../../../../components/Button";
+import EvidenceDownloadLink from "../../../../components/EvidenceDownloadLink";
 import { ArrowUpRightIcon, PaperclipIcon } from "../../../../components/Icons";
 import Skeleton from "../../../../components/Skeleton";
 import Textarea from "../../../../components/Textarea";
@@ -9,6 +10,7 @@ import {
   getProjectContributions,
   reviewContribution,
 } from "../../../../services/contributionsService";
+import { isCloudinaryRawUrl } from "../../../../services/evidenceDownload";
 import DoneTaskList from "../../shared/DoneTaskList";
 import { useContributionContext } from "../../shared/useContributionContext";
 import { useSimulate } from "../../useSimulate";
@@ -417,7 +419,16 @@ function TeammateConfirmation() {
                               );
                               return (
                                 <li key={item.id || idx}>
-                                  {item.url ? (
+                                  {item.url && isCloudinaryRawUrl(item.url) ? (
+                                    <EvidenceDownloadLink
+                                      url={item.url}
+                                      name={label}
+                                      fileType={item.type}
+                                      className={styles.evidenceLink}
+                                    >
+                                      {content}
+                                    </EvidenceDownloadLink>
+                                  ) : item.url ? (
                                     <a
                                       className={styles.evidenceLink}
                                       href={item.url}

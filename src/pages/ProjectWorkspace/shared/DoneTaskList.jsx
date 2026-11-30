@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import EvidenceDownloadLink from "../../../components/EvidenceDownloadLink";
+import { isCloudinaryRawUrl } from "../../../services/evidenceDownload";
 import { getProjectTask } from "../../../services/tasksService";
 import { SEP, formatDate, isValidDate } from "../workspaceFormat";
 import shared from "../screens/shared.module.css";
@@ -83,14 +85,25 @@ function DoneTaskList({ tasks, taskPath, projectId }) {
               {evidence && (
                 <>
                   <p className={styles.meta}>Evidence: {evidence.name}</p>
-                  <a
-                    className={styles.centered}
-                    href={evidence.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open {evidence.name}
-                  </a>
+                  {isCloudinaryRawUrl(evidence.url) ? (
+                    <EvidenceDownloadLink
+                      url={evidence.url}
+                      name={evidence.name}
+                      fileType={evidence.type}
+                      className={styles.centered}
+                    >
+                      Open {evidence.name}
+                    </EvidenceDownloadLink>
+                  ) : (
+                    <a
+                      className={styles.centered}
+                      href={evidence.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open {evidence.name}
+                    </a>
+                  )}
                 </>
               )}
             </article>
