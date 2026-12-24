@@ -1,107 +1,9 @@
 .page {
-  min-height: 100vh;
-  background: #f4f6fb;
+  width: 100%;
+  min-width: 0;
+  background: var(--color-canvas);
   color: var(--color-navy);
   font-family: var(--font-family);
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 52px;
-  padding-inline: max(24px, calc((100vw - 1092px) / 2));
-  background: var(--color-card);
-}
-
-.logoLink {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-control);
-}
-
-.logoLink:focus-visible,
-.breadcrumb a:focus-visible,
-.navLink:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-
-.breadcrumb a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.breadcrumb a:hover {
-  text-decoration: underline;
-}
-
-.accountName {
-  overflow: hidden;
-  max-width: 220px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.contentGrid {
-  display: grid;
-  grid-template-columns: 196px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  width: min(1092px, calc(100% - 48px));
-  margin: 26px auto 48px;
-}
-
-.sidebar {
-  min-width: 0;
-  padding-top: 1px;
-}
-
-.sidebarHeading {
-  margin: 0 0 6px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.settingsNav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.navLink {
-  display: flex;
-  align-items: center;
-  min-height: 37px;
-  padding: 8px 12px;
-  border-radius: var(--radius-card);
-  color: var(--color-purple);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-  text-decoration: none;
-}
-
-.projectPrefix {
-  display: inline;
-}
-
-.navLinkActive {
-  justify-content: center;
-  background: var(--color-purple-light);
-  font-weight: 500;
 }
 
 .main {
@@ -137,7 +39,7 @@
 .formCard {
   min-width: 0;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
 }
 
@@ -198,8 +100,7 @@
 }
 
 .copyButton:focus-visible,
-.tab:focus-visible,
-.sampleButton:focus-visible {
+.tab:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -223,7 +124,7 @@
   min-height: 37px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-purple);
   cursor: pointer;
@@ -263,6 +164,7 @@
 }
 
 .fields > div,
+.categoryField > div,
 .messageField > div {
   min-width: 0;
   margin-bottom: 0;
@@ -281,25 +183,8 @@
   height: 42px;
 }
 
-.fields input:disabled,
-.messageField textarea:disabled {
-  background: var(--color-card);
-  color: var(--color-navy);
-  cursor: default;
-  opacity: 1;
-}
-
-.messageField {
-  margin-top: 12px;
-}
-
 .categoryField {
   margin-top: 12px;
-}
-
-.categoryField > div {
-  min-width: 0;
-  margin-bottom: 0;
 }
 
 .categoryField input {
@@ -318,6 +203,18 @@
   opacity: 1;
 }
 
+.fields input:disabled,
+.messageField textarea:disabled {
+  background: var(--color-card);
+  color: var(--color-navy);
+  cursor: default;
+  opacity: 1;
+}
+
+.messageField {
+  margin-top: 12px;
+}
+
 .messageField textarea {
   min-height: 66px;
   resize: vertical;
@@ -329,22 +226,6 @@
   align-items: center;
   gap: 8px;
   margin-top: 13px;
-}
-
-.sampleButton {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-purple);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-}
-
-.sampleButton:hover {
-  background: var(--color-purple-light);
 }
 
 .formActions > button:last-child {
@@ -398,29 +279,7 @@
   border: 0;
 }
 
-@media (max-width: 1023px) {
-  .header {
-    display: none;
-  }
-
-  .contentGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    width: calc(100% - 48px);
-    margin-top: 32px;
-  }
-
-  .settingsNav {
-    flex-direction: row;
-    gap: 8px;
-  }
-
-  .navLink {
-    min-height: 44px;
-    padding-inline: 14px;
-    font-size: 14px;
-  }
-
+@media (min-width: 600px) and (max-width: 1023px) {
   .main {
     gap: 20px;
   }
@@ -484,7 +343,11 @@
     gap: 12px;
   }
 
-  .fields input,
+  .fields input {
+    height: 48px;
+    font-size: 15px;
+  }
+
   .categoryField input {
     height: 48px;
     font-size: 15px;
@@ -504,7 +367,6 @@
     margin-top: 16px;
   }
 
-  .sampleButton,
   .formActions > button:last-child {
     min-height: 44px;
     padding-inline: 14px;
@@ -523,38 +385,13 @@
 }
 
 @media (max-width: 599px) {
-  .header {
-    display: flex;
-    height: 56px;
-    padding-inline: 16px;
-  }
-
-  .logoLink img {
-    width: 180px;
-  }
-
-  .breadcrumb > span {
-    display: none;
-  }
-
-  .contentGrid {
-    width: calc(100% - 32px);
-  }
-
-  .navLink {
-    padding-inline: 14px;
-  }
-
-  .projectPrefix {
-    display: none;
-  }
-
   .main {
     gap: 20px;
   }
 
   .intro {
-    gap: 24px;
+    gap: 16px;
+    margin-bottom: 0;
   }
 
   .heading {
@@ -568,16 +405,42 @@
     padding: 16px;
   }
 
+  .emailHeading {
+    font-size: 18px;
+  }
+
+  .emailAddress {
+    font-size: 15px;
+  }
+
   .copyButton {
+    min-height: 44px;
     padding-inline: 14px;
+    font-size: 15px;
   }
 
   .formCard {
     padding: 16px;
   }
 
+  .tabs {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
   .formHeading {
     margin-bottom: 16px;
+    font-size: 18px;
+  }
+
+  .formDescription {
+    font-size: 15px;
   }
 
   .fields {
@@ -585,19 +448,42 @@
     gap: 12px;
   }
 
+  .fields label,
+  .messageField label {
+    font-size: 15px;
+  }
+
+  .fields input {
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .categoryField input {
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .categoryField,
+  .messageField {
+    margin-top: 20px;
+  }
+
+  .messageField textarea {
+    min-height: 80px;
+    font-size: 15px;
+  }
+
   .formActions {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-  }
-
-  .sampleButton {
-    align-self: center;
-    font-size: 15px;
+    margin-top: 16px;
   }
 
   .formActions > button:last-child {
     width: 100%;
+    min-height: 44px;
+    padding-inline: 14px;
     font-size: 15px;
   }
 
@@ -607,18 +493,10 @@
 
   .successHeading,
   .successText {
-    font-size: 16px;
+    font-size: 15px;
   }
-}
 
-@media (min-width: 600px) and (max-width: 1023px) {
-  .header {
-    display: flex;
-  }
-}
-
-@media (max-width: 359px) {
-  .contentGrid {
-    width: calc(100% - 24px);
+  .submitError {
+    font-size: 14px;
   }
 }

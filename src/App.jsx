@@ -58,7 +58,6 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/profile/setup" element={<RequiredProfile />} />
-        <Route path="/settings/help-contact" element={<HelpContact />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/discover" element={<DiscoverProjects />} />
@@ -67,6 +66,7 @@ function App() {
           <Route path="/projects/new" element={<CreateProject />} />
           <Route path="/projects/:id/edit" element={<CreateProject />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/help-contact" element={<HelpContact />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route
             path="/sharing-privacy"
