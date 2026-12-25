@@ -19,8 +19,61 @@ const billingData = {
     date: "16 Dec 2026",
     projectName: "Campus Marketplace",
     amount: "₦2,000",
+    transactionId: "TU-261216-0842",
   },
 };
+
+const paymentHistory = [
+  {
+    projectName: "Campus Marketplace",
+    date: "16 Dec 2026",
+    transactionId: "TU-261216-0842",
+    amount: "₦2,000",
+    status: "Paid",
+    receiptId: "TU-261216-0842",
+  },
+  {
+    projectName: "Accessibility Map",
+    date: "22 Nov 2026",
+    transactionId: "TU-261122-0619",
+    amount: "₦2,000",
+    status: "Paid",
+    receiptId: "TU-261122-0619",
+  },
+  {
+    projectName: "Accessibility Map",
+    date: "21 Nov 2026",
+    transactionId: "TU-261121-0617",
+    amount: "₦2,000",
+    status: "Failed",
+  },
+];
+
+const paymentReceipts = [
+  {
+    id: "TU-261216-0842",
+    projectCreator: "Ada Okafor",
+    project: "Campus Marketplace",
+    role: "Product Lead",
+    transaction: "TU-261216-0842",
+    paidOn: "16 Dec 2026",
+    amountPaid: "₦2,000",
+    status: "Paid",
+  },
+  {
+    id: "TU-261122-0619",
+    projectCreator: "Ada Okafor",
+    project: "Accessibility Map",
+    role: "Product Designer",
+    transaction: "TU-261122-0619",
+    paidOn: "22 Nov 2026",
+    amountPaid: "₦2,000",
+    status: "Paid",
+  },
+];
+
+const waitForMockResponse = () =>
+  new Promise((resolve) => setTimeout(resolve, 300));
 
 export async function getBilling() {
   const requestedStatus = new URLSearchParams(window.location.search).get(
@@ -32,7 +85,7 @@ export async function getBilling() {
     ? requestedStatus
     : "active";
 
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await waitForMockResponse();
   return {
     ...billingData,
     subscription: {
@@ -40,4 +93,14 @@ export async function getBilling() {
       status,
     },
   };
+}
+
+export async function getPaymentHistory() {
+  await waitForMockResponse();
+  return paymentHistory;
+}
+
+export async function getPaymentReceipt(id) {
+  await waitForMockResponse();
+  return paymentReceipts.find((receipt) => receipt.id === id) ?? null;
 }

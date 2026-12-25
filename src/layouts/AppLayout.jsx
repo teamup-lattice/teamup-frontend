@@ -56,6 +56,13 @@ function AppLayout() {
   const { pathname } = useLocation();
   const isSettingsRoute =
     pathname === "/settings" || pathname.startsWith("/settings/");
+  const isHeaderOnlyRoute = pathname.startsWith(
+    "/settings/billing/receipts/",
+  );
+  const isBillingHeaderRoute =
+    pathname === "/settings/billing" ||
+    pathname === "/settings/billing/history" ||
+    isHeaderOnlyRoute;
   const [unreadCount, setUnreadCount] = useState(0);
   const [currentUser, setCurrentUser] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(
@@ -181,7 +188,7 @@ function AppLayout() {
     const mql = window.matchMedia(MOBILE_QUERY);
     const applyScrollLock = () => {
       document.body.style.overflow =
-        isSidebarOpen && mql.matches ? "hidden" : "";
+        !isHeaderOnlyRoute && isSidebarOpen && mql.matches ? "hidden" : "";
     };
 
     applyScrollLock();
@@ -191,7 +198,7 @@ function AppLayout() {
       mql.removeEventListener("change", applyScrollLock);
       document.body.style.overflow = "";
     };
-  }, [isSidebarOpen]);
+  }, [isHeaderOnlyRoute, isSidebarOpen]);
 
   return (
     <div className={styles.shell}>
@@ -200,42 +207,83 @@ function AppLayout() {
           <Logo />
         </NavLink>
         <div className={styles.headerActions}>
-          <span className={styles.notificationWrapper}>
-            <NavLink
-              to="/notifications"
-              className={styles.notificationButton}
-              aria-label={`Notifications, ${unreadCount} unread`}
-            >
-              <BellIcon />
-            </NavLink>
-            {unreadCount > 0 && (
-              <span className={styles.notificationCount} aria-hidden="true">
-                {unreadCount > 9 ? "9+" : unreadCount}
+          {isBillingHeaderRoute ? (
+            <>
+              {currentUser?.name && (
+                <span className={styles.billingUserName}>
+                  {currentUser.name}
+                </span>
+              )}
+              {isHeaderOnlyRoute ? (
+                <NavLink to="/settings" className={styles.billingSettingsLink}>
+                  Settings
+                </NavLink>
+              ) : (
+                <>
+                  <NavLink
+                    to="/settings"
+                    className={`${styles.billingSettingsLink} ${styles.billingSettingsDesktop}`}
+                  >
+                    Settings
+                  </NavLink>
+                  <button
+                    type="button"
+                    className={`${styles.menuButton} ${styles.billingSettingsMenuButton}`}
+                    onClick={() => setIsSidebarOpen((open) => !open)}
+                    aria-expanded={isSidebarOpen}
+                    aria-controls="app-sidebar"
+                    aria-label="Toggle settings menu"
+                  >
+                    Settings
+                  </button>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <span className={styles.notificationWrapper}>
+                <NavLink
+                  to="/notifications"
+                  className={styles.notificationButton}
+                  aria-label={`Notifications, ${unreadCount} unread`}
+                >
+                  <BellIcon />
+                </NavLink>
+                {unreadCount > 0 && (
+                  <span
+                    className={styles.notificationCount}
+                    aria-hidden="true"
+                  >
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-          <NavLink
-            to="/settings"
-            className={styles.settingsLink}
-            aria-label="Settings"
-          >
-            <GearIcon />
-            <span className={styles.settingsText}>Settings</span>
-          </NavLink>
-          <button
-            type="button"
-            className={styles.menuButton}
-            onClick={() => setIsSidebarOpen((open) => !open)}
-            aria-expanded={isSidebarOpen}
-            aria-controls="app-sidebar"
-          >
-            {isSidebarOpen ? "Close" : "Menu"}
-          </button>
+              <NavLink
+                to="/settings"
+                className={styles.settingsLink}
+                aria-label="Settings"
+              >
+                <GearIcon />
+                <span className={styles.settingsText}>Settings</span>
+              </NavLink>
+              {!isHeaderOnlyRoute && (
+                <button
+                  type="button"
+                  className={styles.menuButton}
+                  onClick={() => setIsSidebarOpen((open) => !open)}
+                  aria-expanded={isSidebarOpen}
+                  aria-controls="app-sidebar"
+                >
+                  {isSidebarOpen ? "Close" : "Menu"}
+                </button>
+              )}
+            </>
+          )}
         </div>
       </header>
 
       <div className={styles.body}>
-        {isSidebarOpen && (
+        {!isHeaderOnlyRoute && isSidebarOpen && (
           <button
             type="button"
             className={styles.overlay}
@@ -243,53 +291,55 @@ function AppLayout() {
             onClick={handleSidebarLinkClick}
           />
         )}
-        <nav
-          id="app-sidebar"
-          aria-label="Main"
-          inert={!isSidebarOpen}
-          className={`${styles.nav} ${isSidebarOpen ? styles.navOpen : styles.navClosed}`}
-        >
-          {isSettingsRoute ? (
-            <>
-              {renderNavLink(settingsNavItems[0])}
-              <p className={styles.sectionLabel}>Account settings</p>
-              {settingsNavItems.slice(1).map(renderNavLink)}
-            </>
-          ) : (
-            navItems.map(renderNavLink)
-          )}
-          <p className={styles.tagline}>Make something together.</p>
-          <div className={styles.navFooter}>
-            {currentUser && (
-              <NavLink
-                to="/profile"
-                className={({ isActive }) =>
-                  `${styles.userChip} ${isActive ? styles.userChipActive : ""}`
-                }
-                onClick={handleSidebarLinkClick}
-                aria-label={`Profile: ${currentUser.name || "User"}`}
-              >
-                {currentUser.avatarUrl ? (
-                  <img
-                    src={currentUser.avatarUrl}
-                    alt=""
-                    className={styles.userAvatarImg}
-                  />
-                ) : (
-                  <span
-                    className={styles.userAvatarFallback}
-                    aria-hidden="true"
-                  >
-                    {(currentUser.name || "U").charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <span className={styles.userName}>
-                  {currentUser.name || "Profile"}
-                </span>
-              </NavLink>
+        {!isHeaderOnlyRoute && (
+          <nav
+            id="app-sidebar"
+            aria-label="Main"
+            inert={!isSidebarOpen}
+            className={`${styles.nav} ${isSidebarOpen ? styles.navOpen : styles.navClosed}`}
+          >
+            {isSettingsRoute ? (
+              <>
+                {renderNavLink(settingsNavItems[0])}
+                <p className={styles.sectionLabel}>Account settings</p>
+                {settingsNavItems.slice(1).map(renderNavLink)}
+              </>
+            ) : (
+              navItems.map(renderNavLink)
             )}
-          </div>
-        </nav>
+            <p className={styles.tagline}>Make something together.</p>
+            <div className={styles.navFooter}>
+              {currentUser && (
+                <NavLink
+                  to="/profile"
+                  className={({ isActive }) =>
+                    `${styles.userChip} ${isActive ? styles.userChipActive : ""}`
+                  }
+                  onClick={handleSidebarLinkClick}
+                  aria-label={`Profile: ${currentUser.name || "User"}`}
+                >
+                  {currentUser.avatarUrl ? (
+                    <img
+                      src={currentUser.avatarUrl}
+                      alt=""
+                      className={styles.userAvatarImg}
+                    />
+                  ) : (
+                    <span
+                      className={styles.userAvatarFallback}
+                      aria-hidden="true"
+                    >
+                      {(currentUser.name || "U").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className={styles.userName}>
+                    {currentUser.name || "Profile"}
+                  </span>
+                </NavLink>
+              )}
+            </div>
+          </nav>
+        )}
 
         <main className={styles.content}>
           <Outlet />

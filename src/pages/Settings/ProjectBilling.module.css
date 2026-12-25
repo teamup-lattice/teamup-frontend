@@ -14,7 +14,7 @@
 
 .breadcrumb {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-purple);
   font-size: var(--font-size-helper);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.05em;
@@ -38,25 +38,29 @@
 
 .tabs {
   display: flex;
-  gap: var(--space-5);
-  border-bottom: 1px solid var(--color-border-subtle);
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .tab {
-  min-height: var(--button-height);
-  padding: var(--space-2) var(--space-1);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
   color: var(--color-text-secondary);
   font-family: var(--font-family);
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-helper);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .selectedTab {
-  border-bottom-color: var(--color-purple);
+  border-color: transparent;
+  background: var(--color-purple-light);
   color: var(--color-purple);
   font-weight: var(--font-weight-semibold);
 }
@@ -179,7 +183,7 @@
 .renewalNote {
   margin: 0;
   padding: var(--space-4);
-  color: var(--color-navy);
+  color: var(--color-purple);
   font-size: var(--font-size-label);
   line-height: var(--line-height-text);
 }
@@ -275,12 +279,53 @@
   padding: var(--space-2) 0;
   border: 0;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-purple);
   font-family: var(--font-family);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-semibold);
   text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.textButton:hover {
+  text-decoration: underline;
+}
+
+.textButton:disabled {
+  color: var(--color-text-secondary);
   cursor: not-allowed;
+  text-decoration: none;
+}
+
+.buttonLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  padding: calc(var(--space-1) + var(--space-tight)) var(--space-4);
+  border: 1px solid var(--color-purple);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-purple);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  text-decoration: none;
+}
+
+.buttonLink:hover {
+  filter: brightness(0.92);
+}
+
+.buttonLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.backToBillingActions {
+  display: flex;
+  justify-content: flex-start;
 }
 
 .transactionSummary {
@@ -303,6 +348,185 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.transactionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transactionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+
+.transactionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+  min-width: 0;
+}
+
+.transactionInfo p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-helper);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.transactionInfo .projectName {
+  font-size: var(--font-size-helper);
+}
+
+.transactionRow .transactionAmount {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.transactionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.transactionActions .statusBadge,
+.smallBadge {
+  min-height: 0;
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-helper);
+}
+
+.transactionActions .statusBadge {
+  min-height: var(--space-5);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-card);
+}
+
+.receiptStatusBadge {
+  align-self: flex-start;
+}
+
+.transactionReceiptLink {
+  color: var(--color-purple);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.transactionReceiptLink:hover {
+  text-decoration: underline;
+}
+
+.transactionReceiptLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.failedBadge {
+  background: var(--color-red-light);
+  color: var(--color-red);
+}
+
+.paidBadge {
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+}
+
+.receiptDetails {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.receiptDetail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-1) 0;
+  min-width: 0;
+}
+
+.receiptDetail dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-text);
+}
+
+.receiptDetail dd {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.amountPaid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-navy);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.amountValue {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.receiptColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 74%;
+  margin-inline: auto;
+}
+
+.receiptIntro {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.receiptHeading {
+  font-size: clamp(
+    calc(var(--font-size-heading) + var(--space-1)),
+    4vw,
+    2.625rem
+  );
+  font-weight: var(--font-weight-bold);
+}
+
+.receiptCard {
+  width: 100%;
+}
+
+.notFound {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
 .loading {
   margin: 0;
   color: var(--color-text-secondary);
@@ -317,12 +541,258 @@
 }
 
 @media (max-width: 599px) {
-  .billingCard {
-    padding: var(--space-4);
+  .page,
+  .panel {
+    gap: calc(var(--space-4) + var(--space-1));
   }
 
-  .subscriptionDetails,
+  .tab:not(.selectedTab) {
+    color: var(--color-navy);
+  }
+
+  .billingCard {
+    gap: calc(var(--space-4) + var(--space-1));
+    padding: calc(var(--space-4) + var(--space-1));
+  }
+
+  .subscriptionActions > button:disabled {
+    border-color: var(--color-purple);
+    background: var(--color-purple);
+    color: var(--color-card);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .subscriptionCard .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .subscriptionActions > button,
+  .backToBillingActions .buttonLink,
+  .recentTransactionActions .buttonLink {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .recentTransactionActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recentTransactionActions .buttonLink {
+    border-color: var(--color-border-subtle);
+    background: var(--color-card);
+    color: var(--color-navy);
+  }
+
+  .recentTransactionActions .textButton {
+    align-self: center;
+  }
+
+  .transactionList {
+    gap: var(--space-4);
+  }
+
+  .transactionRow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--color-canvas);
+  }
+
+  .transactionInfo {
+    gap: var(--space-2);
+  }
+
+  .transactionInfo .projectName {
+    font-size: var(--font-size-body);
+  }
+
+  .transactionRow .transactionAmount {
+    font-size: var(--font-size-body);
+  }
+
+  .transactionActions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .transactionReceiptLink {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .launchPanel {
+    background: var(--color-canvas);
+  }
+
+  .launchPanel .projectHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .launchPanel .statusBadge {
+    background: var(--color-purple-light);
+    color: var(--color-purple);
+  }
+
+  .launchPanel .projectName {
+    font-size: var(--font-size-title);
+  }
+
+  .paymentDetails {
+    gap: var(--space-2);
+  }
+
+  .paymentRow {
+    align-items: center;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .launchActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .launchActions > button:first-child:disabled {
+    justify-content: flex-start;
+    width: 100%;
+    border-color: var(--color-border-subtle);
+    background: var(--color-card);
+    color: var(--color-navy);
+    font-weight: var(--font-weight-semibold);
+    text-align: left;
+  }
+
+  .launchActions .textButton:disabled {
+    color: var(--color-purple);
+    font-weight: var(--font-weight-bold);
+  }
+
   .transactionSummary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .transactionSummary p,
+  .transactionSummary .transactionAmount {
+    font-size: var(--font-size-helper);
+  }
+
+  .receiptColumn {
+    gap: calc(var(--space-4) + var(--space-1));
+  }
+
+  .receiptCard {
+    gap: calc(var(--space-4) + var(--space-1));
+    padding: calc(var(--space-4) + var(--space-1));
+  }
+
+  .receiptDetail {
+    padding: 0;
+  }
+
+  .receiptDetail dt,
+  .receiptDetail dd {
+    font-size: 15px;
+  }
+
+  .amountPaid {
+    padding-top: calc(var(--space-4) + var(--space-1));
+  }
+
+  .amountValue {
+    font-size: 26px;
+  }
+
+  .receiptActions > button {
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+  }
+
+  .subscriptionDetails {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receiptColumn {
+    width: 100%;
+  }
+
+  .receiptDetails {
+    gap: var(--space-4);
+  }
+
+  .receiptDetail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .projectBillingPage .tab:not(.selectedTab) {
+    color: var(--color-navy);
+  }
+
+  .projectBillingPage .subscriptionActions > button:disabled {
+    width: auto;
+    border-color: var(--color-purple);
+    background: var(--color-purple);
+    color: var(--color-card);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .projectBillingPage .launchPanel {
+    background: var(--color-canvas);
+  }
+
+  .projectBillingPage .launchPanel .projectHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .projectBillingPage .launchPanel .statusBadge {
+    background: var(--color-purple-light);
+    color: var(--color-purple);
+  }
+
+  .projectBillingPage .paymentRow {
+    border-bottom: 0;
+  }
+
+  .projectBillingPage .launchActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .projectBillingPage .launchActions > button:first-child:disabled {
+    justify-content: flex-start;
+    width: 100%;
+    border-color: var(--color-border-subtle);
+    background: var(--color-card);
+    color: var(--color-navy);
+    font-weight: var(--font-weight-semibold);
+    text-align: left;
+  }
+
+  .projectBillingPage .launchActions .helperText {
+    flex-basis: auto;
+  }
+
+  .projectBillingPage .launchActions .textButton:disabled {
+    color: var(--color-purple);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .projectBillingPage .recentTransactionActions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .projectBillingPage .recentTransactionActions .buttonLink {
+    border-color: var(--color-border-subtle);
+    background: var(--color-card);
+    color: var(--color-navy);
   }
 }

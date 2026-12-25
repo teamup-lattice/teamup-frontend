@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import Card from "../../components/Card";
@@ -65,7 +66,7 @@ function ProjectBillingContent({ billing }) {
   return (
     <>
       <Card
-        className={styles.billingCard}
+        className={`${styles.billingCard} ${styles.subscriptionCard}`}
         aria-labelledby="monthly-subscription-heading"
       >
         <div className={styles.cardHeader}>
@@ -115,10 +116,18 @@ function ProjectBillingContent({ billing }) {
           <p className={styles.renewalNote}>{subscriptionStatus.note}</p>
         )}
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.subscriptionActions}`}>
           <Button disabled>Renew subscription</Button>
         </div>
       </Card>
+
+      {!isActiveSubscription && (
+        <div className={styles.backToBillingActions}>
+          <Link className={styles.buttonLink} to="/settings/billing">
+            Back to Project Billing
+          </Link>
+        </div>
+      )}
 
       {isActiveSubscription && (
         <>
@@ -187,13 +196,21 @@ function ProjectBillingContent({ billing }) {
               </p>
             </div>
 
-            <div className={styles.actions}>
-              <Button variant="secondary" disabled>
+            <div
+              className={`${styles.actions} ${styles.recentTransactionActions}`}
+            >
+              <Link
+                className={styles.buttonLink}
+                to={`/settings/billing/receipts/${recentTransaction.transactionId}`}
+              >
                 View receipt
-              </Button>
-              <button className={styles.textButton} type="button" disabled>
+              </Link>
+              <Link
+                className={styles.textButton}
+                to="/settings/billing/history"
+              >
                 View payment history
-              </button>
+              </Link>
             </div>
           </Card>
         </>
@@ -236,7 +253,7 @@ function ProjectBilling() {
     status === "ready" && result.data.subscription.status !== "active";
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.projectBillingPage}`}>
       <header className={styles.intro}>
         <p className={styles.breadcrumb}>Settings / Billing</p>
         <h1 className={styles.heading}>Project Billing</h1>
@@ -258,25 +275,24 @@ function ProjectBilling() {
             role="tablist"
             aria-label="Billing sections"
           >
-            <button
+            <Link
               className={`${styles.tab} ${styles.selectedTab}`}
-              id="project-billing-tab"
-              type="button"
+              to="/settings/billing"
               role="tab"
               aria-selected="true"
+              id="project-billing-tab"
               aria-controls="project-billing-panel"
             >
               Project Billing
-            </button>
-            <button
+            </Link>
+            <Link
               className={styles.tab}
-              type="button"
+              to="/settings/billing/history"
               role="tab"
               aria-selected="false"
-              disabled
             >
               Payment history
-            </button>
+            </Link>
           </div>
 
           <div
