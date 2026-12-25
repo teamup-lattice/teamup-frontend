@@ -95,6 +95,39 @@
   display: inline;
 }
 
+.billingUserName {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--color-navy);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.billingSettingsLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-height);
+  color: var(--color-purple);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.billingSettingsLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.billingSettingsDesktop {
+  display: inline-flex;
+}
+
+.billingSettingsMenuButton {
+  display: none;
+}
+
 .menuButton {
   min-height: var(--button-height);
   padding: 0 var(--space-3);
@@ -169,6 +202,35 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-label);
   text-decoration: none;
+}
+
+.settingsBackLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-radius: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-medium);
+}
+
+.backIcon {
+  flex: 0 0 auto;
+  width: var(--font-size-helper);
+  height: var(--font-size-helper);
+}
+
+.sectionLabel {
+  margin: var(--space-4) 0 var(--space-2);
+  padding: 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
 }
 
 .tagline {
@@ -323,6 +385,28 @@
   .settingsLink svg {
     width: 18px;
     height: 18px;
+  }
+
+  .billingUserName {
+    display: none;
+  }
+
+  .billingSettingsLink {
+    min-height: 44px;
+    padding: 0 var(--space-1);
+  }
+
+  .billingSettingsDesktop {
+    display: none;
+  }
+
+  .billingSettingsMenuButton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 0;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-control);
   }
 
   .headerActions .menuButton {

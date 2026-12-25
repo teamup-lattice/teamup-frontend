@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import { getSettings } from "../../services/settingsService";
@@ -45,9 +44,6 @@ function Settings() {
         <p className={styles.description}>
           Your profile, your notifications, your choices.
         </p>
-        <Link to="/settings/help-contact" className={styles.textLink}>
-          Help &amp; Contact
-        </Link>
       </div>
 
       {status === "loading" && (
