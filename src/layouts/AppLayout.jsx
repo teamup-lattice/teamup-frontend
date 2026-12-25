@@ -43,10 +43,19 @@ const navItems = [
   { label: "Profile", to: "/profile" },
 ];
 
+const settingsNavItems = [
+  { label: "Back to Dashboard", to: "/dashboard" },
+  { label: "Profile & Preferences", to: "/settings" },
+  { label: "Help & Contact", to: "/settings/help-contact" },
+  { label: "Project Billing", to: "/settings/billing" },
+];
+
 const MOBILE_QUERY = "(max-width: 599px)";
 
 function AppLayout() {
   const { pathname } = useLocation();
+  const isSettingsRoute =
+    pathname === "/settings" || pathname.startsWith("/settings/");
   const [unreadCount, setUnreadCount] = useState(0);
   const [currentUser, setCurrentUser] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(
@@ -105,6 +114,49 @@ function AppLayout() {
       setIsSidebarOpen(false);
     }
   };
+
+  const renderNavLink = (item) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.to === "/settings"}
+      className={({ isActive }) => {
+        const isBackToDashboard = isSettingsRoute && item.to === "/dashboard";
+        const isActiveLink =
+          !isBackToDashboard &&
+          (isActive ||
+          (item.to === "/projects" &&
+            (pathname.startsWith("/role-requests/") ||
+              pathname.startsWith("/invitations/"))));
+        return `${styles.link} ${
+          isBackToDashboard
+            ? styles.settingsBackLink
+            : isActiveLink
+              ? styles.active
+              : ""
+        }`;
+      }}
+      onClick={handleSidebarLinkClick}
+    >
+      {isSettingsRoute && item.to === "/dashboard" && (
+        <svg
+          className={styles.backIcon}
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 3 5 8l5 5M5 8h8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+      {item.label}
+    </NavLink>
+  );
 
   useEffect(() => {
     const mql = window.matchMedia(MOBILE_QUERY);
@@ -197,25 +249,15 @@ function AppLayout() {
           inert={!isSidebarOpen}
           className={`${styles.nav} ${isSidebarOpen ? styles.navOpen : styles.navClosed}`}
         >
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `${styles.link} ${
-                  isActive ||
-                  (item.to === "/projects" &&
-                    (pathname.startsWith("/role-requests/") ||
-                      pathname.startsWith("/invitations/")))
-                    ? styles.active
-                    : ""
-                }`
-              }
-              onClick={handleSidebarLinkClick}
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {isSettingsRoute ? (
+            <>
+              {renderNavLink(settingsNavItems[0])}
+              <p className={styles.sectionLabel}>Account settings</p>
+              {settingsNavItems.slice(1).map(renderNavLink)}
+            </>
+          ) : (
+            navItems.map(renderNavLink)
+          )}
           <p className={styles.tagline}>Make something together.</p>
           <div className={styles.navFooter}>
             {currentUser && (

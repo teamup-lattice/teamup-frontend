@@ -37,6 +37,7 @@ const ProjectUpdates = lazy(() => import("./pages/ProjectWorkspace/screens/Proje
 const Milestones = lazy(() => import("./pages/ProjectWorkspace/screens/Milestones/Milestones"));
 const Settings = lazy(() => import("./pages/Settings/Settings"));
 const HelpContact = lazy(() => import("./pages/Settings/HelpContact/HelpContact"));
+const ProjectBilling = lazy(() => import("./pages/Settings/ProjectBilling"));
 const SharingPrivacy = lazy(() => import("./pages/SharingPrivacy/SharingPrivacy"));
 const AccountDeletion = lazy(() => import("./pages/Settings/AccountDeletion"));
 const Notifications = lazy(() => import("./pages/Notifications/Notifications"));
@@ -67,6 +68,7 @@ function App() {
           <Route path="/projects/:id/edit" element={<CreateProject />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/help-contact" element={<HelpContact />} />
+          <Route path="/settings/billing" element={<ProjectBilling />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route
             path="/sharing-privacy"
