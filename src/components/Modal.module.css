@@ -12,6 +12,7 @@
 }
 
 .dialog {
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -22,9 +23,9 @@
   min-height: 0;
   gap: var(--space-3);
   overflow: hidden;
-  padding: 22px;
+  padding: var(--space-5);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: 0 8px 27px
     color-mix(in srgb, var(--color-navy) 23%, transparent);
@@ -36,22 +37,42 @@
 
 .label {
   align-self: flex-start;
-  padding: 4px 9px;
-  border-radius: 5px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-chip);
   background: var(--color-purple-light);
   color: var(--color-purple);
-  font-size: 12px;
+  font-size: var(--font-size-helper);
   font-weight: var(--font-weight-semibold);
-  line-height: 18px;
+  line-height: var(--line-height-text);
   text-transform: uppercase;
+}
+
+.closeButton {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  min-height: var(--button-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-purple);
+  font-family: var(--font-family);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .title {
   margin: 0;
   color: var(--color-navy);
-  font-size: 26px;
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
-  line-height: 31px;
+  line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
 }
 
@@ -72,8 +93,8 @@
   min-height: 0;
   overflow-y: auto;
   color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-text);
 }
 
 .actions {
@@ -85,12 +106,12 @@
 
 @media (max-width: 599px) {
   .overlay {
-    padding: 20px;
+    padding: var(--space-4);
   }
 
   .dialog {
-    max-height: calc(100vh - 40px);
-    max-height: calc(100dvh - 40px);
+    max-height: calc(100vh - var(--space-4) - var(--space-4));
+    max-height: calc(100dvh - var(--space-4) - var(--space-4));
   }
 
   .actions {

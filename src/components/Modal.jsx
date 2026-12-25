@@ -7,6 +7,7 @@ const FOCUSABLE =
 function Modal({
   title,
   label,
+  closeLabel,
   children,
   actions,
   onClose,
@@ -107,6 +108,16 @@ function Modal({
         ref={dialogRef}
         onKeyDown={handleKeyDown}
       >
+        {closeLabel && (
+          <button
+            type="button"
+            className={styles.closeButton}
+            onClick={onClose}
+            disabled={isBusy}
+          >
+            {closeLabel}
+          </button>
+        )}
         {label && <span className={styles.label}>{label}</span>}
         <h2
           className={styles.title}

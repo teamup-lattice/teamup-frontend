@@ -144,6 +144,11 @@
   color: var(--color-red);
 }
 
+.finishedBadge {
+  background: var(--color-action-disabled);
+  color: var(--color-text-secondary);
+}
+
 .subscriptionDetails {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -227,11 +232,57 @@
   padding: var(--space-4);
 }
 
+.billingNotice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-purple-light);
+  color: var(--color-navy);
+}
+
+.finishedNotice {
+  color: var(--color-purple);
+}
+
+.modalNotice {
+  padding: var(--space-3);
+}
+
+.billingNoticeTitle,
+.billingNoticeText,
+.launchModalText {
+  margin: 0;
+  color: inherit;
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-text);
+}
+
+.billingNoticeTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.launchModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.launchModalText {
+  color: var(--color-text-secondary);
+}
+
 .projectHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.launchPanel .statusBadge.finishedBadge {
+  background: var(--color-action-disabled);
+  color: var(--color-text-secondary);
 }
 
 .projectName {
@@ -657,7 +708,11 @@
     align-items: stretch;
   }
 
-  .launchActions > button:first-child:disabled {
+  .launchActions .helperText {
+    flex-basis: auto;
+  }
+
+  .launchActions > button:first-child {
     justify-content: flex-start;
     width: 100%;
     border-color: var(--color-border-subtle);
@@ -667,7 +722,7 @@
     text-align: left;
   }
 
-  .launchActions .textButton:disabled {
+  .launchActions .textButton {
     color: var(--color-purple);
     font-weight: var(--font-weight-bold);
   }
@@ -757,6 +812,11 @@
     color: var(--color-purple);
   }
 
+  .projectBillingPage .launchPanel .statusBadge.finishedBadge {
+    background: var(--color-action-disabled);
+    color: var(--color-text-secondary);
+  }
+
   .projectBillingPage .paymentRow {
     border-bottom: 0;
   }
@@ -766,7 +826,7 @@
     align-items: stretch;
   }
 
-  .projectBillingPage .launchActions > button:first-child:disabled {
+  .projectBillingPage .launchActions > button:first-child {
     justify-content: flex-start;
     width: 100%;
     border-color: var(--color-border-subtle);
@@ -780,7 +840,7 @@
     flex-basis: auto;
   }
 
-  .projectBillingPage .launchActions .textButton:disabled {
+  .projectBillingPage .launchActions .textButton {
     color: var(--color-purple);
     font-weight: var(--font-weight-bold);
   }

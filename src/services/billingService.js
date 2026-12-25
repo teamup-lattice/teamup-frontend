@@ -104,3 +104,9 @@ export async function getPaymentReceipt(id) {
   await waitForMockResponse();
   return paymentReceipts.find((receipt) => receipt.id === id) ?? null;
 }
+
+export async function finishBillingBuild() {
+  await waitForMockResponse();
+  // TODO: Replace this mock with the billing backend finish-build endpoint.
+  return { buildStatus: "finished" };
+}
