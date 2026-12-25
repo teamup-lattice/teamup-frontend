@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
@@ -59,6 +59,7 @@ function ProjectBillingContent({
   view,
   onViewFeeDetails,
   onFinishBuilding,
+  noticeRef,
 }) {
   const { subscription, launchPayments, recentTransaction } = billing;
   const isActiveSubscription = subscription.status === "active";
@@ -89,7 +90,12 @@ function ProjectBillingContent({
   return (
     <>
       {isFeeSummary && (
-        <div className={styles.billingNotice} role="status">
+        <div
+          className={styles.billingNotice}
+          role="status"
+          tabIndex={-1}
+          ref={noticeRef}
+        >
           <h2 className={styles.billingNoticeTitle}>One-time payment</h2>
           <p className={styles.billingNoticeText}>
             The launch fee was paid once at launch. It doesn&apos;t renew.
@@ -101,6 +107,8 @@ function ProjectBillingContent({
         <div
           className={`${styles.billingNotice} ${styles.finishedNotice}`}
           role="status"
+          tabIndex={-1}
+          ref={noticeRef}
         >
           <h2 className={styles.billingNoticeTitle}>Build finished</h2>
           <p className={styles.billingNoticeText}>
@@ -290,6 +298,12 @@ function ProjectBilling() {
   const [activeModal, setActiveModal] = useState(null);
   const [isFinishing, setIsFinishing] = useState(false);
   const [finishError, setFinishError] = useState("");
+  const noticeRef = useRef(null);
+  const skipFocusRestoreRef = useRef(false);
+  const shouldRestoreModalFocus = useCallback(
+    () => !skipFocusRestoreRef.current,
+    [],
+  );
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({
     key: null,
@@ -304,14 +318,19 @@ function ProjectBilling() {
     setFinishError("");
   };
 
-  const openFeeDetails = () => setActiveModal("feeDetails");
+  const openFeeDetails = () => {
+    skipFocusRestoreRef.current = false;
+    setActiveModal("feeDetails");
+  };
 
   const openFinishConfirmation = () => {
+    skipFocusRestoreRef.current = false;
     setFinishError("");
     setActiveModal("finish");
   };
 
   const viewPaymentSummary = () => {
+    skipFocusRestoreRef.current = true;
     setView("feeSummary");
     setActiveModal(null);
   };
@@ -324,6 +343,7 @@ function ProjectBilling() {
       if (result?.buildStatus !== "finished") {
         throw new Error("The build could not be marked as finished.");
       }
+      skipFocusRestoreRef.current = true;
       setView("finished");
       setActiveModal(null);
     } catch (error) {
@@ -356,6 +376,13 @@ function ProjectBilling() {
       isMounted = false;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (view === "billing") return;
+
+    noticeRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [view]);
 
   const status = result.key === attempt ? result.status : "loading";
   const loadError = result.key === attempt ? result.error : null;
@@ -440,6 +467,7 @@ function ProjectBilling() {
                 view={view}
                 onViewFeeDetails={openFeeDetails}
                 onFinishBuilding={openFinishConfirmation}
+                noticeRef={noticeRef}
               />
             )}
           </div>
@@ -452,6 +480,7 @@ function ProjectBilling() {
           closeLabel="Close"
           title="About the launch fee"
           onClose={closeModal}
+          shouldRestoreFocus={shouldRestoreModalFocus}
           actions={
             <>
               <Button onClick={viewPaymentSummary}>
@@ -487,6 +516,7 @@ function ProjectBilling() {
           title="Finish this build?"
           onClose={closeModal}
           isBusy={isFinishing}
+          shouldRestoreFocus={shouldRestoreModalFocus}
           actions={
             <>
               <Button

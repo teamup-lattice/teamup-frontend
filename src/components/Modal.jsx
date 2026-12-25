@@ -3,6 +3,7 @@ import styles from "./Modal.module.css";
 
 const FOCUSABLE =
   'button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+const alwaysRestoreFocus = () => true;
 
 function Modal({
   title,
@@ -13,6 +14,7 @@ function Modal({
   onClose,
   isBusy = false,
   tone = "default",
+  shouldRestoreFocus = alwaysRestoreFocus,
 }) {
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
@@ -36,11 +38,15 @@ function Modal({
     return () => {
       document.body.style.overflow = previousOverflow;
       const previous = previousFocusRef.current;
-      if (previous instanceof HTMLElement && previous.isConnected) {
+      if (
+        shouldRestoreFocus() &&
+        previous instanceof HTMLElement &&
+        previous.isConnected
+      ) {
         previous.focus();
       }
     };
-  }, []);
+  }, [shouldRestoreFocus]);
 
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
