@@ -18,6 +18,15 @@ function useSimulatedAction() {
     }, 1500);
   }, []);
 
+  const reset = useCallback(() => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+
+    setStatus("idle");
+  }, []);
+
   useEffect(
     () => () => {
       if (timer.current !== null) {
@@ -27,7 +36,7 @@ function useSimulatedAction() {
     [],
   );
 
-  return { status, run };
+  return { status, run, reset };
 }
 
 export default useSimulatedAction;
