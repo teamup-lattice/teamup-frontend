@@ -119,18 +119,30 @@ function Checkout() {
   const projectName = project?.title ?? project?.name ?? "Project";
   const roleName = ownerRole?.title ?? "Project creator";
   const contentClassName =
-    paymentView === "card"
-      ? `${styles.content} ${styles.gatewayContent}`
-      : styles.content;
+    paymentView === "transfer"
+      ? `${styles.content} ${styles.transferContent}`
+      : paymentView === "card"
+        ? `${styles.content} ${styles.gatewayContent}`
+        : styles.content;
 
   function handlePay() {
-    if (selectedMethod === "card") {
-      setPaymentView("card");
+    if (selectedMethod === "card" || selectedMethod === "bank-transfer") {
+      setPaymentView(
+        selectedMethod === "bank-transfer" ? "transfer" : "card",
+      );
       setPaymentNotice("");
       return;
     }
 
     setPaymentNotice("Payment for this method is not connected yet.");
+  }
+
+  function selectPaymentMethod(methodId) {
+    setSelectedMethod(methodId);
+    setPaymentNotice("");
+    setCardPaymentResult("");
+    if (methodId === "card") setPaymentView("card");
+    if (methodId === "bank-transfer") setPaymentView("transfer");
   }
 
   return (
@@ -156,10 +168,16 @@ function Checkout() {
           </ol>
         </nav>
 
-        {paymentView === "card" ? (
-          <div className={`${styles.intro} ${styles.gatewayIntro}`}>
+        {paymentView !== "methods" ? (
+          <div
+            className={`${styles.intro} ${styles.gatewayIntro} ${
+              paymentView === "transfer" ? styles.transferIntro : ""
+            }`}
+          >
             <p className={styles.eyebrow}>Payment gateway</p>
-            <h1>Pay by card</h1>
+            <h1>
+              {paymentView === "transfer" ? "Pay by bank transfer" : "Pay by card"}
+            </h1>
             <p className={styles.description}>
               {projectName} <span aria-hidden="true">·</span> {amountLabel} due today
             </p>
@@ -197,13 +215,7 @@ function Checkout() {
                   <label
                     key={method.id}
                     className={`${styles.method} ${selectedMethod === method.id ? styles.methodSelected : ""}`}
-                    onClick={() => {
-                      if (method.id === "card") {
-                        setSelectedMethod("card");
-                        setPaymentView("card");
-                        setPaymentNotice("");
-                      }
-                    }}
+                    onClick={() => selectPaymentMethod(method.id)}
                   >
                     <span className={styles.methodIcon}>
                       <PaymentIcon type={method.icon} />
@@ -219,13 +231,7 @@ function Checkout() {
                       name="paymentMethod"
                       value={method.id}
                       checked={selectedMethod === method.id}
-                      onChange={() => {
-                        setSelectedMethod(method.id);
-                        setPaymentNotice("");
-                        if (method.id === "card") {
-                          setPaymentView("card");
-                        }
-                      }}
+                      onChange={() => selectPaymentMethod(method.id)}
                     />
                   </label>
                 ))}
@@ -316,6 +322,82 @@ function Checkout() {
                 <input type="text" value="•••" readOnly />
               </label>
             </div>
+
+            {cardPaymentResult && (
+              <p
+                className={`${styles.cardResult} ${
+                  cardPaymentResult === "success"
+                    ? styles.cardResultSuccess
+                    : styles.cardResultFailure
+                }`}
+                role="status"
+              >
+                {cardPaymentResult === "success"
+                  ? "Payment simulated successfully. No money was charged."
+                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
+              </p>
+            )}
+
+            <div className={styles.gatewayActions}>
+              <Button onClick={() => setCardPaymentResult("success")}>
+                Simulate successful payment
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setCardPaymentResult("failure")}
+              >
+                Simulate failed payment
+              </Button>
+            </div>
+            <button
+              className={styles.changeMethod}
+              type="button"
+              onClick={() => {
+                setPaymentView("methods");
+                setCardPaymentResult("");
+              }}
+            >
+              Change payment method
+            </button>
+          </section>
+        )}
+
+        {loadStatus === "ready" && project && paymentView === "transfer" && (
+          <section
+            className={styles.transferCard}
+            aria-labelledby="transfer-instructions-heading"
+          >
+            <div className={styles.simulatedNotice} role="note">
+              <strong>Simulated payment only</strong>
+              <span>
+                No money moves in this prototype. Do not enter real payment details.
+              </span>
+            </div>
+
+            <h2 id="transfer-instructions-heading">Transfer instructions</h2>
+            <p className={styles.transferDescription}>
+              In the live gateway, these one-time details would expire when the
+              payment window closes.
+            </p>
+
+            <dl className={styles.transferDetails}>
+              <div className={styles.transferRow}>
+                <dt>Beneficiary</dt>
+                <dd>TeamUp</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>Account</dt>
+                <dd>Demo account only</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>Amount</dt>
+                <dd>{amountLabel}</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>Transfer reference</dt>
+                <dd>TU-261216-0842</dd>
+              </div>
+            </dl>
 
             {cardPaymentResult && (
               <p
