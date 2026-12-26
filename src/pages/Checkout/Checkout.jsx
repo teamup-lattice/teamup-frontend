@@ -268,7 +268,7 @@ function Checkout() {
         ) : (
           <div className={styles.intro}>
             <p className={styles.eyebrow}>Project launch fee</p>
-            <h1>Checkout</h1>
+            <h1 className={styles.checkoutTitle}>Checkout</h1>
             <p className={styles.description}>
               Choose how to pay the one-time fee to launch your project.
             </p>

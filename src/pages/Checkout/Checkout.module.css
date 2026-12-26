@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: var(--color-amber-light);
+  background: var(--color-canvas);
   color: var(--color-navy);
   font-family: var(--font-family);
 }
@@ -99,6 +99,12 @@
   font-size: 44px;
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
+}
+
+.checkoutTitle {
+  width: fit-content;
+  padding: 0 3px;
+  background: var(--color-amber-light);
 }
 
 .description {
