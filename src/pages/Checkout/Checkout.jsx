@@ -62,6 +62,16 @@ function PaymentIcon({ type }) {
   );
 }
 
+function PaymentFailureAlert({ result }) {
+  if (result !== "failure") return null;
+
+  return (
+    <Alert variant="error" title="Payment could not be completed">
+      No money was charged. Try again or choose a different payment method.
+    </Alert>
+  );
+}
+
 function Checkout() {
   const { id } = useParams();
   const [project, setProject] = useState(() => (id ? null : PREVIEW_PROJECT));
@@ -75,7 +85,7 @@ function Checkout() {
   const [selectedMethod, setSelectedMethod] = useState("card");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [paymentView, setPaymentView] = useState("methods");
-  const [cardPaymentResult, setCardPaymentResult] = useState("");
+  const [paymentResult, setPaymentResult] = useState("");
 
   useEffect(() => {
     if (!id) {
@@ -149,11 +159,11 @@ function Checkout() {
   function selectPaymentMethod(methodId) {
     setSelectedMethod(methodId);
     setPaymentNotice("");
-    setCardPaymentResult("");
+    setPaymentResult("");
   }
 
   function simulateSuccessfulPayment() {
-    setCardPaymentResult("success");
+    setPaymentResult("success");
     setPaymentView("launch");
   }
 
@@ -396,20 +406,7 @@ function Checkout() {
               </label>
             </div>
 
-            {cardPaymentResult && (
-              <p
-                className={`${styles.cardResult} ${
-                  cardPaymentResult === "success"
-                    ? styles.cardResultSuccess
-                    : styles.cardResultFailure
-                }`}
-                role="status"
-              >
-                {cardPaymentResult === "success"
-                  ? "Payment simulated successfully. No money was charged."
-                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
-              </p>
-            )}
+            <PaymentFailureAlert result={paymentResult} />
 
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
@@ -417,7 +414,7 @@ function Checkout() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setCardPaymentResult("failure")}
+                onClick={() => setPaymentResult("failure")}
               >
                 Simulate failed payment
               </Button>
@@ -427,7 +424,7 @@ function Checkout() {
               type="button"
               onClick={() => {
                 setPaymentView("methods");
-                setCardPaymentResult("");
+                setPaymentResult("");
               }}
             >
               Change payment method
@@ -472,20 +469,7 @@ function Checkout() {
               </div>
             </dl>
 
-            {cardPaymentResult && (
-              <p
-                className={`${styles.cardResult} ${
-                  cardPaymentResult === "success"
-                    ? styles.cardResultSuccess
-                    : styles.cardResultFailure
-                }`}
-                role="status"
-              >
-                {cardPaymentResult === "success"
-                  ? "Payment simulated successfully. No money was charged."
-                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
-              </p>
-            )}
+            <PaymentFailureAlert result={paymentResult} />
 
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
@@ -493,7 +477,7 @@ function Checkout() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setCardPaymentResult("failure")}
+                onClick={() => setPaymentResult("failure")}
               >
                 Simulate failed payment
               </Button>
@@ -503,7 +487,7 @@ function Checkout() {
               type="button"
               onClick={() => {
                 setPaymentView("methods");
-                setCardPaymentResult("");
+                setPaymentResult("");
               }}
             >
               Change payment method
@@ -549,20 +533,7 @@ function Checkout() {
               </div>
             </dl>
 
-            {cardPaymentResult && (
-              <p
-                className={`${styles.cardResult} ${
-                  cardPaymentResult === "success"
-                    ? styles.cardResultSuccess
-                    : styles.cardResultFailure
-                }`}
-                role="status"
-              >
-                {cardPaymentResult === "success"
-                  ? "Payment simulated successfully. No money was charged."
-                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
-              </p>
-            )}
+            <PaymentFailureAlert result={paymentResult} />
 
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
@@ -570,7 +541,7 @@ function Checkout() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setCardPaymentResult("failure")}
+                onClick={() => setPaymentResult("failure")}
               >
                 Simulate failed payment
               </Button>
@@ -580,7 +551,7 @@ function Checkout() {
               type="button"
               onClick={() => {
                 setPaymentView("methods");
-                setCardPaymentResult("");
+                setPaymentResult("");
               }}
             >
               Change payment method
