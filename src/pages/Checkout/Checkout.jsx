@@ -9,6 +9,7 @@ import styles from "./Checkout.module.css";
 
 const LAUNCH_FEE = 2000;
 const amountLabel = `₦${new Intl.NumberFormat("en-NG").format(LAUNCH_FEE)}`;
+const DEMO_TRANSACTION_REFERENCE = "TU-261216-0842";
 const PREVIEW_CREATOR = "Ada Okafor";
 const PREVIEW_PROJECT = {
   title: "Campus Marketplace",
@@ -121,7 +122,7 @@ function Checkout() {
   const contentClassName =
     paymentView === "transfer" || paymentView === "ussd"
       ? `${styles.content} ${styles.transferContent}`
-      : paymentView === "card"
+      : paymentView === "card" || paymentView === "launch"
         ? `${styles.content} ${styles.gatewayContent}`
         : styles.content;
 
@@ -154,6 +155,11 @@ function Checkout() {
     if (methodId === "ussd") setPaymentView("ussd");
   }
 
+  function simulateSuccessfulPayment() {
+    setCardPaymentResult("success");
+    setPaymentView("launch");
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -172,12 +178,67 @@ function Checkout() {
         <nav className={styles.progress} aria-label="Project launch progress">
           <ol>
             <li>1&nbsp; Review</li>
-            <li aria-current="step">2&nbsp; Payment</li>
-            <li>3&nbsp; Launch</li>
+            <li aria-current={paymentView === "launch" ? undefined : "step"}>
+              2&nbsp; Payment
+            </li>
+            <li aria-current={paymentView === "launch" ? "step" : undefined}>
+              3&nbsp; Launch
+            </li>
           </ol>
         </nav>
 
-        {paymentView !== "methods" ? (
+        {paymentView === "launch" && loadStatus === "ready" && project ? (
+          <section className={styles.launchCard} aria-labelledby="launch-heading">
+            <div className={styles.launchIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="m5 12.5 4.3 4.2L19 7" />
+              </svg>
+            </div>
+            <p className={`${styles.eyebrow} ${styles.launchEyebrow}`}>
+              Payment confirmed
+            </p>
+            <h1 className={styles.launchTitle} id="launch-heading">
+              Payment successful
+            </h1>
+            <p className={styles.launchDescription}>
+              You paid the one-time launch fee. {projectName} is live and
+              collaborators can join for free.
+            </p>
+            <dl className={styles.launchDetails}>
+              <div className={styles.launchRow}>
+                <dt>Amount paid</dt>
+                <dd>{amountLabel}</dd>
+              </div>
+              <div className={styles.launchRow}>
+                <dt>Transaction reference</dt>
+                <dd>{DEMO_TRANSACTION_REFERENCE}</dd>
+              </div>
+              <div className={styles.launchRow}>
+                <dt>Project</dt>
+                <dd>{projectName}</dd>
+              </div>
+              <div className={styles.launchRow}>
+                <dt>Role</dt>
+                <dd>{roleName}</dd>
+              </div>
+            </dl>
+            <span className={styles.launchedBadge}>Project launched</span>
+            <div className={styles.launchActions}>
+              <Link
+                className={styles.launchPrimary}
+                to={id ? `/projects/${id}/workspace` : "/projects"}
+              >
+                {id ? "Continue to Workspace" : "Back to Projects"}
+              </Link>
+              <Link
+                className={styles.launchSecondary}
+                to={`/settings/billing/receipts/${DEMO_TRANSACTION_REFERENCE}`}
+              >
+                View Receipt
+              </Link>
+            </div>
+          </section>
+        ) : paymentView !== "methods" ? (
           <div
             className={`${styles.intro} ${styles.gatewayIntro} ${
               paymentView === "transfer" || paymentView === "ussd"
@@ -354,7 +415,7 @@ function Checkout() {
             )}
 
             <div className={styles.gatewayActions}>
-              <Button onClick={() => setCardPaymentResult("success")}>
+              <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
@@ -410,7 +471,7 @@ function Checkout() {
               </div>
               <div className={styles.transferRow}>
                 <dt>Transfer reference</dt>
-                <dd>TU-261216-0842</dd>
+                <dd>{DEMO_TRANSACTION_REFERENCE}</dd>
               </div>
             </dl>
 
@@ -430,7 +491,7 @@ function Checkout() {
             )}
 
             <div className={styles.gatewayActions}>
-              <Button onClick={() => setCardPaymentResult("success")}>
+              <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
@@ -487,7 +548,7 @@ function Checkout() {
               </div>
               <div className={styles.transferRow}>
                 <dt>Payment reference</dt>
-                <dd>TU-261216-0842</dd>
+                <dd>{DEMO_TRANSACTION_REFERENCE}</dd>
               </div>
             </dl>
 
@@ -507,7 +568,7 @@ function Checkout() {
             )}
 
             <div className={styles.gatewayActions}>
-              <Button onClick={() => setCardPaymentResult("success")}>
+              <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
