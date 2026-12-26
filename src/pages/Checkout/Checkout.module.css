@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: var(--color-canvas);
+  background: var(--color-amber-light);
   color: var(--color-navy);
   font-family: var(--font-family);
 }
