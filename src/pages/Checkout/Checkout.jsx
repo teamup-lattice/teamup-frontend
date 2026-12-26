@@ -150,9 +150,6 @@ function Checkout() {
     setSelectedMethod(methodId);
     setPaymentNotice("");
     setCardPaymentResult("");
-    if (methodId === "card") setPaymentView("card");
-    if (methodId === "bank-transfer") setPaymentView("transfer");
-    if (methodId === "ussd") setPaymentView("ussd");
   }
 
   function simulateSuccessfulPayment() {
