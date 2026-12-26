@@ -348,11 +348,88 @@
   background: var(--color-card);
 }
 
-.launchCard {
+.launchCard,
+.failureCard {
   padding: 24px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   background: var(--color-card);
+}
+
+.failureCard {
+  padding: 32px;
+}
+
+.failureIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--color-purple-light);
+  color: var(--color-amber);
+  font-size: 32px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.failureEyebrow {
+  margin: 16px 0 18px;
+  color: var(--color-amber);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  line-height: var(--line-height-text);
+  text-transform: uppercase;
+}
+
+.failureTitle {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.failureDescription {
+  margin: 16px 0 18px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: var(--line-height-text);
+}
+
+.failureActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.failureActions > button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.failureActions > button:nth-child(2) {
+  border-color: var(--color-border-subtle);
+  color: var(--color-navy);
+}
+
+.failureReturn {
+  display: inline-flex;
+  margin-top: 28px;
+  color: var(--color-purple);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  text-decoration: none;
+}
+
+.failureReturn:hover {
+  text-decoration: underline;
+}
+
+.failureReturn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .launchIcon {
@@ -724,6 +801,14 @@
     padding: 18px 16px;
   }
 
+  .failureCard {
+    padding: 24px 20px;
+  }
+
+  .failureTitle {
+    font-size: 32px;
+  }
+
   .transferIntro h1 {
     font-size: 32px;
   }
@@ -737,6 +822,14 @@
   }
 
   .launchActions > a {
+    width: 100%;
+  }
+
+  .failureActions {
+    flex-direction: column;
+  }
+
+  .failureActions > button {
     width: 100%;
   }
 

@@ -62,16 +62,6 @@ function PaymentIcon({ type }) {
   );
 }
 
-function PaymentFailureAlert({ result }) {
-  if (result !== "failure") return null;
-
-  return (
-    <Alert variant="error" title="Payment could not be completed">
-      No money was charged. Try again or choose a different payment method.
-    </Alert>
-  );
-}
-
 function Checkout() {
   const { id } = useParams();
   const [project, setProject] = useState(() => (id ? null : PREVIEW_PROJECT));
@@ -85,7 +75,6 @@ function Checkout() {
   const [selectedMethod, setSelectedMethod] = useState("card");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [paymentView, setPaymentView] = useState("methods");
-  const [paymentResult, setPaymentResult] = useState("");
 
   useEffect(() => {
     if (!id) {
@@ -132,7 +121,9 @@ function Checkout() {
   const contentClassName =
     paymentView === "transfer" || paymentView === "ussd"
       ? `${styles.content} ${styles.transferContent}`
-      : paymentView === "card" || paymentView === "launch"
+      : paymentView === "card" ||
+          paymentView === "launch" ||
+          paymentView === "failure"
         ? `${styles.content} ${styles.gatewayContent}`
         : styles.content;
 
@@ -159,12 +150,28 @@ function Checkout() {
   function selectPaymentMethod(methodId) {
     setSelectedMethod(methodId);
     setPaymentNotice("");
-    setPaymentResult("");
   }
 
   function simulateSuccessfulPayment() {
-    setPaymentResult("success");
     setPaymentView("launch");
+  }
+
+  function simulateFailedPayment() {
+    setPaymentView("failure");
+  }
+
+  function retryPayment() {
+    setPaymentView(
+      selectedMethod === "bank-transfer"
+        ? "transfer"
+        : selectedMethod === "ussd"
+          ? "ussd"
+          : "card",
+    );
+  }
+
+  function changePaymentMethod() {
+    setPaymentView("methods");
   }
 
   return (
@@ -194,7 +201,33 @@ function Checkout() {
           </ol>
         </nav>
 
-        {paymentView === "launch" && loadStatus === "ready" && project ? (
+        {paymentView === "failure" && loadStatus === "ready" && project ? (
+          <section className={styles.failureCard} aria-labelledby="failure-heading">
+            <div className={styles.failureIcon} aria-hidden="true">
+              !
+            </div>
+            <p className={styles.failureEyebrow}>Payment not completed</p>
+            <h1 className={styles.failureTitle} id="failure-heading">
+              Your payment didn’t go through
+            </h1>
+            <p className={styles.failureDescription}>
+              Your project hasn’t launched and you haven’t been charged. Retry or
+              choose another payment method.
+            </p>
+            <div className={styles.failureActions}>
+              <Button onClick={retryPayment}>Retry Payment</Button>
+              <Button variant="secondary" onClick={changePaymentMethod}>
+                Change Payment Method
+              </Button>
+            </div>
+            <Link
+              className={styles.failureReturn}
+              to={id ? `/projects/${id}` : "/projects"}
+            >
+              Return to Project
+            </Link>
+          </section>
+        ) : paymentView === "launch" && loadStatus === "ready" && project ? (
           <section className={styles.launchCard} aria-labelledby="launch-heading">
             <div className={styles.launchIcon} aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false">
@@ -406,15 +439,13 @@ function Checkout() {
               </label>
             </div>
 
-            <PaymentFailureAlert result={paymentResult} />
-
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setPaymentResult("failure")}
+                onClick={simulateFailedPayment}
               >
                 Simulate failed payment
               </Button>
@@ -422,10 +453,7 @@ function Checkout() {
             <button
               className={styles.changeMethod}
               type="button"
-              onClick={() => {
-                setPaymentView("methods");
-                setPaymentResult("");
-              }}
+              onClick={changePaymentMethod}
             >
               Change payment method
             </button>
@@ -469,15 +497,13 @@ function Checkout() {
               </div>
             </dl>
 
-            <PaymentFailureAlert result={paymentResult} />
-
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setPaymentResult("failure")}
+                onClick={simulateFailedPayment}
               >
                 Simulate failed payment
               </Button>
@@ -485,10 +511,7 @@ function Checkout() {
             <button
               className={styles.changeMethod}
               type="button"
-              onClick={() => {
-                setPaymentView("methods");
-                setPaymentResult("");
-              }}
+              onClick={changePaymentMethod}
             >
               Change payment method
             </button>
@@ -533,15 +556,13 @@ function Checkout() {
               </div>
             </dl>
 
-            <PaymentFailureAlert result={paymentResult} />
-
             <div className={styles.gatewayActions}>
               <Button onClick={simulateSuccessfulPayment}>
                 Simulate successful payment
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => setPaymentResult("failure")}
+                onClick={simulateFailedPayment}
               >
                 Simulate failed payment
               </Button>
@@ -549,19 +570,18 @@ function Checkout() {
             <button
               className={styles.changeMethod}
               type="button"
-              onClick={() => {
-                setPaymentView("methods");
-                setPaymentResult("");
-              }}
+              onClick={changePaymentMethod}
             >
               Change payment method
             </button>
           </section>
         )}
 
-        <Link className={styles.backLink} to="/discover">
-          <span aria-hidden="true">←</span> Back to discovery
-        </Link>
+        {paymentView !== "launch" && paymentView !== "failure" && (
+          <Link className={styles.backLink} to="/discover">
+            <span aria-hidden="true">←</span> Back to discovery
+          </Link>
+        )}
       </main>
     </div>
   );
