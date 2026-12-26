@@ -1,0 +1,374 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  color: var(--color-navy);
+  font-family: var(--font-family);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-card);
+}
+
+.logoLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+}
+
+.logoLink:focus-visible,
+.settingsLink:focus-visible,
+.backLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.headerLinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--font-size-label);
+}
+
+.accountName {
+  color: var(--color-text-secondary);
+}
+
+.settingsLink {
+  color: var(--color-purple);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.settingsLink:hover,
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.content {
+  width: min(1060px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 38px 0 48px;
+}
+
+.progress {
+  margin-bottom: 22px;
+}
+
+.progress ol {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.progress li[aria-current="step"] {
+  color: var(--color-purple);
+  font-weight: var(--font-weight-semibold);
+}
+
+.intro {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-purple);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  line-height: var(--line-height-text);
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 44px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.description {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: var(--line-height-text);
+}
+
+.checkoutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+.cardDescription {
+  margin: 6px 0 14px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: var(--line-height-text);
+}
+
+.methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.method {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  min-height: 65px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  cursor: pointer;
+}
+
+.method:hover {
+  border-color: var(--color-purple);
+}
+
+.method:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.methodSelected {
+  border-color: var(--color-purple);
+  background: var(--color-purple-light);
+}
+
+.methodIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-purple);
+}
+
+.methodIcon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.methodText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.methodName {
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+.methodDescription {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: var(--line-height-text);
+}
+
+.method input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-purple);
+}
+
+.summary {
+  margin: 14px 0 16px;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: var(--line-height-text);
+}
+
+.summaryRow dt,
+.summaryRow dd {
+  margin: 0;
+}
+
+.summaryRow dd {
+  color: var(--color-navy);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.feeRow {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.totalRow {
+  align-items: center;
+  padding: 12px 0 14px;
+  color: var(--color-navy);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.totalRow dd {
+  font-size: 26px;
+  font-weight: var(--font-weight-bold);
+}
+
+.payAction > button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.finePrint {
+  margin: 12px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: var(--line-height-text);
+}
+
+.paymentNotice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-amber-light);
+  color: var(--color-amber);
+  font-size: var(--font-size-helper);
+}
+
+.loading {
+  margin: 24px 0;
+  color: var(--color-text-secondary);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 32px;
+  color: var(--color-purple);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.backLink span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .header {
+    min-height: 64px;
+    padding: 0 20px;
+  }
+
+  .headerLinks {
+    gap: 12px;
+  }
+
+  .content {
+    width: min(calc(100% - 32px), 560px);
+    padding: 28px 0 36px;
+  }
+
+  .intro h1 {
+    font-size: 36px;
+  }
+
+  .checkoutGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header {
+    min-height: 58px;
+    padding: 0 14px;
+  }
+
+  .headerLinks {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .content {
+    width: calc(100% - 28px);
+    padding-top: 22px;
+  }
+
+  .progress ol {
+    gap: 12px;
+  }
+
+  .progress li {
+    font-size: 12px;
+  }
+
+  .intro h1 {
+    font-size: 32px;
+  }
+
+  .description {
+    font-size: 14px;
+  }
+
+  .card {
+    padding: 18px 16px;
+  }
+
+  .summaryRow {
+    font-size: 13px;
+  }
+
+  .totalRow dd {
+    font-size: 22px;
+  }
+}

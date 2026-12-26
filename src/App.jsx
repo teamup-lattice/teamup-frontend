@@ -47,6 +47,7 @@ const ProjectCompletion = lazy(() => import("./pages/ProjectWorkspace/screens/Pr
 const ContributionSummary = lazy(() => import("./pages/ProjectWorkspace/screens/ContributionSummary/ContributionSummary"));
 const TeammateConfirmation = lazy(() => import("./pages/ProjectWorkspace/screens/TeammateConfirmation/TeammateConfirmation"));
 const PrivateProjectPage = lazy(() => import("./pages/ProjectWorkspace/screens/PrivateProjectPage/PrivateProjectPage"));
+const Checkout = lazy(() => import("./pages/Checkout/Checkout"));
 
 function App() {
   return (
@@ -61,6 +62,8 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/profile/setup" element={<RequiredProfile />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/projects/:id/checkout" element={<Checkout />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/discover" element={<DiscoverProjects />} />

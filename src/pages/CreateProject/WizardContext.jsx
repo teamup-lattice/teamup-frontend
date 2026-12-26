@@ -599,6 +599,48 @@ export function WizardProvider({ children, initialDraftId = null }) {
     }
   };
 
+  const continueToCheckout = async () => {
+    if (saveInFlightRef.current || publishInFlightRef.current) {
+      return;
+    }
+
+    saveInFlightRef.current = true;
+    setSaveError(null);
+    setSaveFieldErrors({});
+    setSaveStatus("saving");
+
+    try {
+      const data = buildProjectPayload({
+        basics,
+        roles,
+        commitment,
+        milestones,
+      });
+      let projectId = draftId;
+
+      if (projectId) {
+        await updateProjectDraft(projectId, data);
+      } else {
+        const result = await createProjectDraft(data);
+        projectId = result?.project?.id ?? result?.id;
+        if (!projectId) {
+          throw new Error("Draft creation response did not include an ID");
+        }
+        locallyCreatedDraftIdRef.current = String(projectId);
+        setDraftId(projectId);
+      }
+
+      setSaveStatus("saved");
+      navigate(`/projects/${projectId}/checkout`);
+    } catch (error) {
+      setSaveError(error);
+      setSaveFieldErrors(normalizeFieldErrors(error));
+      setSaveStatus("failed");
+    } finally {
+      saveInFlightRef.current = false;
+    }
+  };
+
   const publishProject = async () => {
     if (publishInFlightRef.current || saveInFlightRef.current) {
       return;
@@ -684,6 +726,7 @@ export function WizardProvider({ children, initialDraftId = null }) {
     goBack,
     markStepIncomplete,
     saveDraft,
+    continueToCheckout,
     publishProject,
   };
 
