@@ -718,6 +718,10 @@
     gap: 12px;
   }
 
+  .accountName {
+    display: none;
+  }
+
   .content {
     width: min(calc(100% - 32px), 560px);
     padding: 28px 0 36px;
@@ -755,26 +759,26 @@
 
 @media (max-width: 420px) {
   .header {
-    min-height: 58px;
-    padding: 0 14px;
+    min-height: 64px;
+    padding: 0 16px;
   }
 
   .headerLinks {
     gap: 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .content {
-    width: calc(100% - 28px);
+    width: calc(100% - 32px);
     padding-top: 22px;
   }
 
   .gatewayContent {
-    width: calc(100% - 28px);
+    width: calc(100% - 32px);
   }
 
   .transferContent {
-    width: calc(100% - 28px);
+    width: calc(100% - 32px);
   }
 
   .progress ol {
@@ -782,7 +786,7 @@
   }
 
   .progress li {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .intro h1 {
@@ -794,6 +798,10 @@
   }
 
   .description {
+    font-size: 15px;
+  }
+
+  .gatewayIntro .description {
     font-size: 14px;
   }
 
@@ -802,7 +810,7 @@
   }
 
   .gatewayCard {
-    padding: 14px;
+    padding: 16px;
   }
 
   .transferCard {
@@ -825,8 +833,41 @@
     font-size: 32px;
   }
 
+  .cardField input {
+    min-height: 44px;
+  }
+
   .gatewayActions > button {
     width: 100%;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .changeMethod {
+    font-size: 15px;
+  }
+
+  .launchIcon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .launchTitle {
+    font-size: 28px;
+  }
+
+  .launchDescription {
+    margin: 12px 0 16px;
+    font-size: 15px;
+  }
+
+  .launchRow {
+    font-size: 14px;
+  }
+
+  .launchActions > a {
+    min-height: 44px;
+    font-size: 15px;
   }
 
   .launchActions {
@@ -843,13 +884,15 @@
 
   .failureActions > button {
     width: 100%;
+    min-height: 44px;
+    font-size: 15px;
   }
 
   .summaryRow {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .totalRow dd {
-    font-size: 22px;
+    font-size: 24px;
   }
 }
