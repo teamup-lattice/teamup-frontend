@@ -101,10 +101,11 @@
   line-height: 1.2;
 }
 
-.checkoutTitle {
-  width: fit-content;
-  padding: 0 3px;
-  background: var(--color-amber-light);
+.intro .checkoutTitle {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
 }
 
 .description {
@@ -731,6 +732,10 @@
     font-size: 36px;
   }
 
+  .intro .checkoutTitle {
+    font-size: 36px;
+  }
+
   .gatewayIntro h1 {
     font-size: 32px;
   }
@@ -778,6 +783,10 @@
   }
 
   .intro h1 {
+    font-size: 32px;
+  }
+
+  .intro .checkoutTitle {
     font-size: 32px;
   }
 
