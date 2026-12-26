@@ -303,6 +303,130 @@
   line-height: 1;
 }
 
+.gatewayContent {
+  width: min(765px, calc(100% - 48px));
+}
+
+.gatewayIntro {
+  margin-bottom: 12px;
+}
+
+.gatewayIntro h1 {
+  font-size: 32px;
+}
+
+.gatewayIntro .description {
+  font-size: 13px;
+}
+
+.gatewayCard {
+  padding: 18px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.simulatedNotice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+  font-size: var(--font-size-helper);
+  line-height: var(--line-height-text);
+}
+
+.gatewayCard h2 {
+  margin: 0 0 10px;
+  color: var(--color-navy);
+  font-size: 16px;
+  line-height: var(--line-height-heading);
+}
+
+.cardFields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-navy);
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cardField input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-regular);
+}
+
+.cardResult {
+  margin: 12px 0 0;
+  padding: 9px 10px;
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-helper);
+  line-height: var(--line-height-text);
+}
+
+.cardResultSuccess {
+  background: var(--color-green-light);
+  color: var(--color-green);
+}
+
+.cardResultFailure {
+  background: var(--color-red-light);
+  color: var(--color-red);
+}
+
+.gatewayActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gatewayActions > button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: var(--font-size-helper);
+}
+
+.changeMethod {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-purple);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-helper);
+  font-weight: var(--font-weight-semibold);
+}
+
+.changeMethod:hover {
+  text-decoration: underline;
+}
+
+.changeMethod:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 @media (max-width: 760px) {
   .header {
     min-height: 64px;
@@ -318,8 +442,16 @@
     padding: 28px 0 36px;
   }
 
+  .gatewayContent {
+    width: min(calc(100% - 32px), 560px);
+  }
+
   .intro h1 {
     font-size: 36px;
+  }
+
+  .gatewayIntro h1 {
+    font-size: 32px;
   }
 
   .checkoutGrid {
@@ -344,6 +476,10 @@
     padding-top: 22px;
   }
 
+  .gatewayContent {
+    width: calc(100% - 28px);
+  }
+
   .progress ol {
     gap: 12px;
   }
@@ -362,6 +498,14 @@
 
   .card {
     padding: 18px 16px;
+  }
+
+  .gatewayCard {
+    padding: 14px;
+  }
+
+  .gatewayActions > button {
+    width: 100%;
   }
 
   .summaryRow {

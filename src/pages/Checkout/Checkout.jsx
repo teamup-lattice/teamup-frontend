@@ -73,6 +73,8 @@ function Checkout() {
   const [loadError, setLoadError] = useState("");
   const [selectedMethod, setSelectedMethod] = useState("card");
   const [paymentNotice, setPaymentNotice] = useState("");
+  const [paymentView, setPaymentView] = useState("methods");
+  const [cardPaymentResult, setCardPaymentResult] = useState("");
 
   useEffect(() => {
     if (!id) {
@@ -116,6 +118,20 @@ function Checkout() {
     project?.roles?.find((role) => role?.isOwner) ?? project?.roles?.[0];
   const projectName = project?.title ?? project?.name ?? "Project";
   const roleName = ownerRole?.title ?? "Project creator";
+  const contentClassName =
+    paymentView === "card"
+      ? `${styles.content} ${styles.gatewayContent}`
+      : styles.content;
+
+  function handlePay() {
+    if (selectedMethod === "card") {
+      setPaymentView("card");
+      setPaymentNotice("");
+      return;
+    }
+
+    setPaymentNotice("Payment for this method is not connected yet.");
+  }
 
   return (
     <div className={styles.page}>
@@ -131,7 +147,7 @@ function Checkout() {
         </div>
       </header>
 
-      <main className={styles.content}>
+      <main className={contentClassName}>
         <nav className={styles.progress} aria-label="Project launch progress">
           <ol>
             <li>1&nbsp; Review</li>
@@ -140,13 +156,23 @@ function Checkout() {
           </ol>
         </nav>
 
-        <div className={styles.intro}>
-          <p className={styles.eyebrow}>Project launch fee</p>
-          <h1>Checkout</h1>
-          <p className={styles.description}>
-            Choose how to pay the one-time fee to launch your project.
-          </p>
-        </div>
+        {paymentView === "card" ? (
+          <div className={`${styles.intro} ${styles.gatewayIntro}`}>
+            <p className={styles.eyebrow}>Payment gateway</p>
+            <h1>Pay by card</h1>
+            <p className={styles.description}>
+              {projectName} <span aria-hidden="true">·</span> {amountLabel} due today
+            </p>
+          </div>
+        ) : (
+          <div className={styles.intro}>
+            <p className={styles.eyebrow}>Project launch fee</p>
+            <h1>Checkout</h1>
+            <p className={styles.description}>
+              Choose how to pay the one-time fee to launch your project.
+            </p>
+          </div>
+        )}
 
         {loadStatus === "loading" && (
           <p className={styles.loading} role="status">Loading checkout details…</p>
@@ -158,7 +184,7 @@ function Checkout() {
           </Alert>
         )}
 
-        {loadStatus === "ready" && project && (
+        {loadStatus === "ready" && project && paymentView === "methods" && (
           <div className={styles.checkoutGrid}>
             <section className={styles.card} aria-labelledby="payment-method-heading">
               <h2 id="payment-method-heading">Payment method</h2>
@@ -171,6 +197,13 @@ function Checkout() {
                   <label
                     key={method.id}
                     className={`${styles.method} ${selectedMethod === method.id ? styles.methodSelected : ""}`}
+                    onClick={() => {
+                      if (method.id === "card") {
+                        setSelectedMethod("card");
+                        setPaymentView("card");
+                        setPaymentNotice("");
+                      }
+                    }}
                   >
                     <span className={styles.methodIcon}>
                       <PaymentIcon type={method.icon} />
@@ -189,6 +222,9 @@ function Checkout() {
                       onChange={() => {
                         setSelectedMethod(method.id);
                         setPaymentNotice("");
+                        if (method.id === "card") {
+                          setPaymentView("card");
+                        }
                       }}
                     />
                   </label>
@@ -233,9 +269,7 @@ function Checkout() {
               <div className={styles.payAction}>
                 <Button
                   fullWidth
-                  onClick={() =>
-                    setPaymentNotice("Payment processing isn’t connected yet.")
-                  }
+                  onClick={handlePay}
                 >
                   Pay {amountLabel}
                 </Button>
@@ -245,6 +279,81 @@ function Checkout() {
               </p>
             </section>
           </div>
+        )}
+
+        {loadStatus === "ready" && project && paymentView === "card" && (
+          <section
+            className={styles.gatewayCard}
+            aria-labelledby="card-details-heading"
+          >
+            <div className={styles.simulatedNotice} role="note">
+              <strong>Simulated payment only</strong>
+              <span>
+                No money moves in this prototype. Do not enter real payment details.
+              </span>
+            </div>
+
+            <h2 id="card-details-heading">Card details</h2>
+            <div className={styles.cardFields}>
+              <label className={styles.cardField}>
+                <span>Cardholder name</span>
+                <input
+                  type="text"
+                  value={creatorName || (id ? "" : PREVIEW_CREATOR)}
+                  readOnly
+                />
+              </label>
+              <label className={styles.cardField}>
+                <span>Card number</span>
+                <input type="text" value="•••• •••• •••• 4242" readOnly />
+              </label>
+              <label className={styles.cardField}>
+                <span>Expiration</span>
+                <input type="text" value="12 / 30" readOnly />
+              </label>
+              <label className={styles.cardField}>
+                <span>Security code</span>
+                <input type="text" value="•••" readOnly />
+              </label>
+            </div>
+
+            {cardPaymentResult && (
+              <p
+                className={`${styles.cardResult} ${
+                  cardPaymentResult === "success"
+                    ? styles.cardResultSuccess
+                    : styles.cardResultFailure
+                }`}
+                role="status"
+              >
+                {cardPaymentResult === "success"
+                  ? "Payment simulated successfully. No money was charged."
+                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
+              </p>
+            )}
+
+            <div className={styles.gatewayActions}>
+              <Button onClick={() => setCardPaymentResult("success")}>
+                Simulate successful payment
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setCardPaymentResult("failure")}
+              >
+                Simulate failed payment
+              </Button>
+            </div>
+            <button
+              className={styles.changeMethod}
+              type="button"
+              onClick={() => {
+                setPaymentView("methods");
+                setCardPaymentResult("");
+              }}
+            >
+              Change payment method
+            </button>
+          </section>
         )}
 
         <Link className={styles.backLink} to="/discover">
