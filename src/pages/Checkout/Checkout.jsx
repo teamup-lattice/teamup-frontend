@@ -119,16 +119,24 @@ function Checkout() {
   const projectName = project?.title ?? project?.name ?? "Project";
   const roleName = ownerRole?.title ?? "Project creator";
   const contentClassName =
-    paymentView === "transfer"
+    paymentView === "transfer" || paymentView === "ussd"
       ? `${styles.content} ${styles.transferContent}`
       : paymentView === "card"
         ? `${styles.content} ${styles.gatewayContent}`
         : styles.content;
 
   function handlePay() {
-    if (selectedMethod === "card" || selectedMethod === "bank-transfer") {
+    if (
+      selectedMethod === "card" ||
+      selectedMethod === "bank-transfer" ||
+      selectedMethod === "ussd"
+    ) {
       setPaymentView(
-        selectedMethod === "bank-transfer" ? "transfer" : "card",
+        selectedMethod === "bank-transfer"
+          ? "transfer"
+          : selectedMethod === "ussd"
+            ? "ussd"
+            : "card",
       );
       setPaymentNotice("");
       return;
@@ -143,6 +151,7 @@ function Checkout() {
     setCardPaymentResult("");
     if (methodId === "card") setPaymentView("card");
     if (methodId === "bank-transfer") setPaymentView("transfer");
+    if (methodId === "ussd") setPaymentView("ussd");
   }
 
   return (
@@ -171,12 +180,18 @@ function Checkout() {
         {paymentView !== "methods" ? (
           <div
             className={`${styles.intro} ${styles.gatewayIntro} ${
-              paymentView === "transfer" ? styles.transferIntro : ""
+              paymentView === "transfer" || paymentView === "ussd"
+                ? styles.transferIntro
+                : ""
             }`}
           >
             <p className={styles.eyebrow}>Payment gateway</p>
             <h1>
-              {paymentView === "transfer" ? "Pay by bank transfer" : "Pay by card"}
+              {paymentView === "transfer"
+                ? "Pay by bank transfer"
+                : paymentView === "ussd"
+                  ? "Pay by USSD"
+                  : "Pay by card"}
             </h1>
             <p className={styles.description}>
               {projectName} <span aria-hidden="true">·</span> {amountLabel} due today
@@ -395,6 +410,83 @@ function Checkout() {
               </div>
               <div className={styles.transferRow}>
                 <dt>Transfer reference</dt>
+                <dd>TU-261216-0842</dd>
+              </div>
+            </dl>
+
+            {cardPaymentResult && (
+              <p
+                className={`${styles.cardResult} ${
+                  cardPaymentResult === "success"
+                    ? styles.cardResultSuccess
+                    : styles.cardResultFailure
+                }`}
+                role="status"
+              >
+                {cardPaymentResult === "success"
+                  ? "Payment simulated successfully. No money was charged."
+                  : "Payment simulation failed. No money was charged. Try again or change the payment method."}
+              </p>
+            )}
+
+            <div className={styles.gatewayActions}>
+              <Button onClick={() => setCardPaymentResult("success")}>
+                Simulate successful payment
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setCardPaymentResult("failure")}
+              >
+                Simulate failed payment
+              </Button>
+            </div>
+            <button
+              className={styles.changeMethod}
+              type="button"
+              onClick={() => {
+                setPaymentView("methods");
+                setCardPaymentResult("");
+              }}
+            >
+              Change payment method
+            </button>
+          </section>
+        )}
+
+        {loadStatus === "ready" && project && paymentView === "ussd" && (
+          <section
+            className={styles.transferCard}
+            aria-labelledby="ussd-instructions-heading"
+          >
+            <div className={styles.simulatedNotice} role="note">
+              <strong>Simulated payment only</strong>
+              <span>
+                No call or payment is started in this prototype. Do not dial real
+                payment codes.
+              </span>
+            </div>
+
+            <h2 id="ussd-instructions-heading">USSD instructions</h2>
+            <p className={styles.transferDescription}>
+              In a live gateway, your bank would prompt you to approve this
+              one-time payment from its USSD menu.
+            </p>
+
+            <dl className={styles.transferDetails}>
+              <div className={styles.transferRow}>
+                <dt>Bank</dt>
+                <dd>Demo bank only</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>USSD code</dt>
+                <dd>Demo code only</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>Amount</dt>
+                <dd>{amountLabel}</dd>
+              </div>
+              <div className={styles.transferRow}>
+                <dt>Payment reference</dt>
                 <dd>TU-261216-0842</dd>
               </div>
             </dl>
