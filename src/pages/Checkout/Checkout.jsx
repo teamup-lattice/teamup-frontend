@@ -64,32 +64,20 @@ function PaymentIcon({ type }) {
 
 function Checkout() {
   const { id } = useParams();
-  const [project, setProject] = useState(() => (id ? null : PREVIEW_PROJECT));
-  const [creatorName, setCreatorName] = useState(() =>
-    id ? "" : PREVIEW_CREATOR,
-  );
-  const [loadStatus, setLoadStatus] = useState(() =>
-    id ? "loading" : "ready",
-  );
-  const [loadError, setLoadError] = useState("");
+  const [checkoutData, setCheckoutData] = useState(null);
+  const [profileName, setProfileName] = useState("");
   const [selectedMethod, setSelectedMethod] = useState("card");
   const [paymentNotice, setPaymentNotice] = useState("");
   const [paymentView, setPaymentView] = useState("methods");
 
   useEffect(() => {
-    if (!id) {
-      setProject(PREVIEW_PROJECT);
-      setCreatorName(PREVIEW_CREATOR);
-      setLoadStatus("ready");
-      setLoadError("");
-      return undefined;
-    }
+    if (!id) return undefined;
 
     let isMounted = true;
 
     getMyProfile()
       .then((response) => {
-        if (isMounted) setCreatorName(response?.user?.name ?? "");
+        if (isMounted) setProfileName(response?.user?.name ?? "");
       })
       .catch((error) => {
         console.error("Failed to load checkout account details:", error);
@@ -100,19 +88,33 @@ function Checkout() {
         const nextProject = response?.project ?? response;
         if (!nextProject) throw new Error("Project details were not returned.");
         if (!isMounted) return;
-        setProject(nextProject);
-        setLoadStatus("ready");
+        setCheckoutData({
+          id,
+          project: nextProject,
+          status: "ready",
+          error: "",
+        });
       })
       .catch((error) => {
         if (!isMounted) return;
-        setLoadError(error?.message || "We couldn’t load this project.");
-        setLoadStatus("failed");
+        setCheckoutData({
+          id,
+          project: null,
+          status: "failed",
+          error: error?.message || "We couldn’t load this project.",
+        });
       });
 
     return () => {
       isMounted = false;
     };
   }, [id]);
+
+  const loadedCheckout = checkoutData?.id === id ? checkoutData : null;
+  const project = id ? loadedCheckout?.project ?? null : PREVIEW_PROJECT;
+  const creatorName = id ? profileName : PREVIEW_CREATOR;
+  const loadStatus = id ? loadedCheckout?.status ?? "loading" : "ready";
+  const loadError = id ? loadedCheckout?.error ?? "" : "";
 
   const ownerRole =
     project?.roles?.find((role) => role?.isOwner) ?? project?.roles?.[0];
