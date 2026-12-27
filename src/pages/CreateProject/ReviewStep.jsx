@@ -78,6 +78,7 @@ function ReviewStep() {
     saveDraft,
     publishStatus,
     publishError,
+    continueToCheckout,
     publishProject,
     setCurrentStep,
     goBack,
@@ -213,9 +214,8 @@ function ReviewStep() {
       )}
 
       {!isPublishing && !isFailed && !hasBlockers && (
-        <Alert variant="success" title="Ready to publish">
-          Required details complete. Publishing opens recruitment; it does not
-          form or start a team.
+        <Alert variant="success" title="Ready for checkout">
+          Required details complete. Continue to payment to launch your project.
         </Alert>
       )}
 
@@ -485,7 +485,7 @@ function ReviewStep() {
       </div>
 
       <p className={styles.publishNote}>
-        Your project remains Draft until publication is confirmed.
+        Your project remains a draft until launch is complete.
       </p>
 
       {isFailed ? (
@@ -514,10 +514,12 @@ function ReviewStep() {
         <div className={styles.actions}>
           <Button
             fullWidth
-            onClick={publishProject}
+            loading={isSaving}
+            loadingText="Preparing checkout..."
+            onClick={continueToCheckout}
             disabled={hasBlockers || isSaving || isPublishing}
           >
-            {isPublishing ? "Publishing..." : "Publish project"}
+            Continue to payment
           </Button>
           <div className={styles.projectActionsRow}>
             {saveStatus === "saved" ? (
